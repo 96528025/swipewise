@@ -2,7 +2,7 @@
 
 A personal agent that does a real chore in a real browser, asks you before it spends money, and gets better each run.
 
-- **Notte** runs the browser: one profile per user, a live view you can take over from your phone, and agent sessions that reuse your login.
+- **Notte** runs the browser: one profile per user, a desktop browser you can control from a laptop or phone, and agent sessions that reuse your login.
 - **smol machines** isolates the agent in a microVM. Your API keys never enter it.
 - **traceroot** traces every LLM call and browser action. The agent reads its own trace after each run and writes lessons for the next one.
 - **Photon** lets you message the agent and approve payments over iMessage, WhatsApp, Telegram or SMS.
@@ -25,11 +25,18 @@ npm run dev                 # http://localhost:3000 (works on your phone on the 
 
 In the app:
 
-1. **Open the site and log in.** A Notte browser opens ParaBank in the embedded live view. Click *Register*, create any demo user (fake data is fine), then tap **I'm logged in, save it**. Your login is saved to your Notte profile.
-2. **Run chore.** Watch the agent fill the Bill Pay form live. Before it clicks *Send Payment* it stops and asks you: **Approve** or **Deny**.
-3. Run it again. The *What it learned* list feeds the next run.
+1. Select **Open browser**. Click inside the live view to take control. On ParaBank, choose **Register** and create a demo user with fictional data.
+2. Once you see your accounts, select **Save login**. This closes the browser and saves your session to your Notte profile.
+3. Select **Run chore**. Watch the agent fill out the bill payment form. Review the amount and payee, then choose **Approve** or **Deny**.
+4. Review **Activity** and **What it learned**. Select **Run again** to reuse the login, or **Reconnect** to sign in again.
 
-From the terminal instead:
+### Browser size and controls
+
+Login and agent runs both use **1280 × 800** so ParaBank shows its full desktop layout. The live view scales to fit your window. On a laptop, activity and approvals sit alongside it. On a phone, scroll below the view for controls. For easier typing, choose **Open full screen**, rotate to landscape, then return to the app to save your login.
+
+To change the remote browser size, set both `NOTTE_VIEWPORT_WIDTH` and `NOTTE_VIEWPORT_HEIGHT` in `.env`, restart the app and start a new session. The viewer reads the same dimensions automatically. Resizing the local window only changes the display scale.
+
+### Terminal workflow
 
 ```bash
 npm run connect -- pay-electric-bill   # prints a live-view URL; log in from any device, press Enter
@@ -45,7 +52,7 @@ npm run eval -- pay-electric-bill 3    # 3 runs in a row: success, steps, time, 
 flowchart LR
   you([You, on your phone]) -- "web app / Photon / email" --> app
   subgraph app [This app: Next.js + CLI]
-    ui[Mobile web UI] --> runner[Agent loop<br/>AI SDK + tools]
+    ui[Responsive web UI] --> runner[Agent loop<br/>AI SDK + tools]
     runner --> trust{Trust gate<br/>limits + approval}
     runner --> learn[Lessons from<br/>last trace]
     store[(.data/db.json)]
@@ -63,8 +70,8 @@ flowchart LR
 
 One run, step by step:
 
-1. `ensureProfile()` creates **one Notte profile per user** and stores its id (names aren't unique). It saves a session config on the profile: the 430x655 phone viewport and, optionally, a sticky proxy country/city.
-2. **Login bootstrap**: a session with `profile: { persist: true }` and a 15-minute idle timeout, shown in an iframe at `viewer_url + &mode=embed-minimal&interactive=1` with `aspect-ratio: 430/655`. Stopping it saves cookies and localStorage to the profile.
+1. `ensureProfile()` creates **one Notte profile per user** and stores its id (names aren't unique). It saves a session config on the profile: the 1280×800 desktop viewport and, optionally, a sticky proxy country/city.
+2. **Login bootstrap**: a session with `profile: { persist: true }` and a 15-minute idle timeout, shown in an iframe at `viewer_url + &mode=embed-minimal&interactive=1` with `aspect-ratio: 1280/800`. Stopping it saves cookies and localStorage to the profile.
 3. **Agent run**: a new session on the same profile with `persist: false`, so runs never overwrite your login. The LLM drives it through Notte's page API: `observe`, `scrape`, `execute` (goto, fill, click, select) and `act` (plain-English steps).
 4. **Trust gate.** Before a click, the gate reads the button's label. *Pay, send, submit, confirm, cancel, dispute* and similar need an approved, unused approval: one approval allows one click. Targets it can't identify are refused. To get approval the agent calls `request_approval`, which:
    - checks the payee and amount are really on the page (text + form values),
@@ -77,7 +84,7 @@ One run, step by step:
 ## Project layout
 
 ```
-app/page.tsx            mobile UI: connect, live view, run, approve, lessons, messages
+app/page.tsx            responsive UI: connect, live view, run, approve, lessons, messages
 app/api/...             connect, runs, approvals, state, photon + primitive webhooks
 lib/notte.ts            profiles, login + agent sessions, embed URL      <- start here
 lib/agent/chores.ts     the chores (add yours)
@@ -150,17 +157,17 @@ Everything is in [`lib/notte.ts`](lib/notte.ts) and [`lib/agent/tools.ts`](lib/a
 
 | Criterion | Where |
 | --- | --- |
-| **Real chore end to end (30%)** | Pays a bill on a live demo bank: login once from your phone, then the agent fills the form, gets approval, pays, and the final page is checked. `npm run test:live` proves it against production. |
+| **Real chore end to end (30%)** | Pays a bill on a live demo bank: sign in once, then the agent fills the form, gets approval, pays, and the final page is checked. `npm run test:live` proves it against production. |
 | **Improvement and evals (25%)** | After each run the agent reads its trace and writes lessons for the next one. `npm run eval -- <chore> N` prints success, steps, time and lessons used per run. Plug in [personal-agent-bench](https://github.com/traceroot-ai/personal-agent-bench) for a graded score. |
 | **Trust and spending limits (20%)** | Per-payment, daily and payee limits; the page cross-check; one approval per commit click; unknown targets refused; approvals from phone, email or terminal; keys kept out of the VM by smol. |
 | **Stack (15%)** | Notte browser + profile, `./smol/run.sh` microVM, traceroot spans around every run. |
-| **Taste and fun (10%)** | Mobile-first UI, live view you can take over, text your agent. Make it yours. |
+| **Taste and fun (10%)** | Desktop workspace, live view you can take over, text your agent. Make it yours. |
 
 ## What's verified
 
 Verified live on Dec 13, 2026, against production APIs:
 
-- **Notte, end to end** (`npm run test:live`, passes on the committed code): create a profile → login session (persist, 15 min idle, 430x655) → embed URL loaded on a phone-sized screen → typed into the remote browser by touch → login saved to the profile → agent run on the profile pays the $42.50 bill after approval → both sessions closed → profile deleted and gone.
+- **Notte, end to end** (`npm run test:live`): create a profile → login session (persist, 15 min idle, 1280×800) → embed URL loaded on a phone-sized screen → typed into the remote browser by touch → login saved to the profile → agent run on the profile pays the $42.50 bill after approval → both sessions closed → profile deleted and gone.
 - **Web app on a phone-sized screen** (headless Chrome, DPR 3): connect, live view, run, approval card, approve and deny both work.
 - **Evals**: `npm run eval` on a fresh store: 4/4 succeeded, 12–16 s each, lessons grew 0 → 8. An earlier batch showed the daily cap denying the 5th payment of the day.
 - **smol machine**: `./smol/run.sh pay-electric-bill` paid the bill from inside a microVM. The guest only saw a placeholder for `NOTTE_API_KEY`; the approval came from the host.
@@ -175,7 +182,7 @@ Written from docs, **not run live**: **Photon** and **Primitive**, which are moc
   - pick targets that keep their session in cookies, like ParaBank, or
   - log in at the start of each run with stored credentials (a [Notte vault](https://docs.notte.cc)), or
   - over CDP (`cdp_url`), read the IndexedDB stores before stopping the login session, then write them back on the next session's first page load.
-- **Live view on phones.** Inside an `<iframe>` on a high-DPR screen, the Notte viewer paints the stream at 1/devicePixelRatio of the frame. The `Viewer` component in [`app/page.tsx`](app/page.tsx) works around it by rendering the iframe DPR-times larger and zooming it back down, which fixes the picture and mouse input. In our headless-Chrome tests, touch input inside the iframe on DPR > 1 still didn't reach the browser, so the connect screen has an **Open full screen** link that loads the viewer directly; touch works there. Not tested on a physical iPhone.
+- **Live view on high-density screens.** The [viewer](app/Viewer.tsx) fills the panel in CSS pixels. Multiplying the iframe width by the display scale crops both the loading screen and the live page. For phone input, use **Open full screen** in landscape. Touch takeover was tested in headless Chromium, not on a physical iPhone.
 - `observe` can miss bare `<input>`s that have no label or id (ParaBank's Bill Pay form). The agent also scans form fields in the DOM and targets them by CSS selector.
 - The store is a JSON file, and the app has no user accounts (`APP_TOKEN` is a shared secret). Fine for a demo; swap both before anything real.
 
