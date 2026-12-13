@@ -1,3 +1,4 @@
+import { viewerAspectRatio } from "@/lib/notte";
 import { read } from "@/lib/store";
 import { chores } from "@/lib/agent/chores";
 import { config } from "@/lib/config";
@@ -7,6 +8,7 @@ export const runtime = "nodejs";
 export async function GET() {
   const db = read();
   return Response.json({
+    aspectRatio: viewerAspectRatio(),
     chores: chores.filter((c) => !c.template).map(({ id, title, loginUrl }) => ({ id, title, loginUrl })),
     sites: db.sites,
     runs: db.runs.slice(-5).reverse().map(({ steps, ...r }) => ({ ...r, stepCount: steps.length })),

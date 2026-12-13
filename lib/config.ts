@@ -5,8 +5,8 @@ const bool = (v: string | undefined) => v === "1" || v === "true";
 export const config = {
   notte: {
     apiKey: process.env.NOTTE_API_KEY ?? "",
-    // Mobile viewport so the live view fits a phone. Keep the iframe aspect ratio in sync (see lib/notte.ts).
-    viewport: { width: num(process.env.NOTTE_VIEWPORT_WIDTH, 430), height: num(process.env.NOTTE_VIEWPORT_HEIGHT, 655) },
+    // Desktop viewport for both login and agent runs. Keep the iframe aspect ratio in sync (see lib/notte.ts).
+    viewport: { width: num(process.env.NOTTE_VIEWPORT_WIDTH, 1280), height: num(process.env.NOTTE_VIEWPORT_HEIGHT, 800) },
     // Optional sticky exit location, saved on the profile (PUT /profiles/{id}/session-config).
     proxyCountry: process.env.NOTTE_PROXY_COUNTRY || undefined,
     proxyCity: process.env.NOTTE_PROXY_CITY || undefined,

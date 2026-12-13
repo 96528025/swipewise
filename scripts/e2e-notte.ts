@@ -12,6 +12,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Viewer } from "@/app/Viewer";
 import { chromium } from "playwright-core";
 
 process.env.DATA_DIR ??= fs.mkdtempSync(path.join(os.tmpdir(), "hb-e2e-"));
@@ -20,6 +23,8 @@ process.env.PRIMITIVE_MOCK ??= "1";
 const outDir = process.env.E2E_SCREENSHOTS ?? path.resolve("artifacts");
 fs.mkdirSync(outDir, { recursive: true });
 
+const { config } = await import("@/lib/config");
+const { width, height } = config.notte.viewport;
 const { notte, ensureProfile, startLoginSession, stopSession } = await import("@/lib/notte");
 const { runChore } = await import("@/lib/agent/run");
 const { getChore } = await import("@/lib/agent/chores");
@@ -41,41 +46,45 @@ try {
   ok(profileId.startsWith("notte-profile-"), `created ${profileId}`);
   ok((await ensureProfile(userId)) === profileId, "second call reuses the stored id");
   const cfg = await notte().profiles.sessionConfigGet(profileId);
-  ok(cfg.session_config?.viewport_width === 430 && cfg.session_config?.viewport_height === 655, "session-config saved on profile (430x655)");
+  ok(cfg.session_config?.viewport_width === width && cfg.session_config?.viewport_height === height, "session-config saved on profile");
 
   console.log("2. login bootstrap");
   const login = await startLoginSession(profileId, "https://parabank.parasoft.com/parabank/register.htm");
   ok(login.viewerUrl.includes("mode=embed-minimal&interactive=1"), "embed viewer URL");
   const status = await notte().sessions.status(login.sessionId);
   ok(status.idle_timeout_minutes === 15, "idle timeout 15 min for the human");
-  ok(status.viewport_width === 430 && status.viewport_height === 655, "mobile viewport 430x655");
+  ok(status.viewport_width === width && status.viewport_height === height, "configured viewport");
 
   console.log("3. live view on a phone (iPhone-sized, devicePixelRatio 3), then take over by touch");
-  // Same embed as app/page.tsx, including the high-DPR zoom workaround. Served over http (not about:blank).
+  const embed = renderToStaticMarkup(createElement(Viewer, { src: login.viewerUrl, ratio: `${width} / ${height}` }));
   const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-<body style="margin:0;padding:16px;font-family:-apple-system,system-ui"><p>Log in below</p>
-<div style="aspect-ratio:430/655;overflow:hidden;border-radius:14px"><iframe src="${login.viewerUrl.replace(/"/g, "&quot;")}"
- style="border:0;display:block;width:${100 * 3}%;aspect-ratio:430/655;zoom:${1 / 3}"></iframe></div></body>`;
+<body style="margin:0;padding:16px;font-family:sans-serif"><p>Log in below</p>${embed}</body>`;
   const server = http.createServer((_, res) => res.end(html)).listen(0);
   const port = (server.address() as { port: number }).port;
-  const viewerBrowser = await chromium.launch({ executablePath: chromePath, headless: true });
+  // Match native and emulated scales so cross-origin frames use the same pixel density.
+  const viewerBrowser = await chromium.launch({
+    executablePath: chromePath, headless: true, args: ["--force-device-scale-factor=3"],
+  });
   const phone = await viewerBrowser.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await phone.goto(`http://localhost:${port}/`);
   await phone.waitForTimeout(8000);
+  const panel = await phone.locator(".viewer").boundingBox();
+  const stream = await phone.frames().find(f => f.url().includes("inspector"))?.locator("canvas").first().boundingBox();
+  ok(panel && stream && Math.abs(panel.width - stream.width) < 2 && Math.abs(panel.height - stream.height) < 2
+    && Math.abs(panel.x - stream.x) < 2 && Math.abs(panel.y - stream.y) < 2, "live canvas fits the viewer panel");
   const viewerShot = path.join(outDir, "1-login-viewer-mobile.png");
   await phone.screenshot({ path: viewerShot });
   ok(fs.statSync(viewerShot).size > 50_000, `screenshot ${viewerShot}`);
-  // Take over by touch. Known Notte issue: inside an <iframe> on a high-DPR screen, touch input is lost
-  // (mouse works). The app offers "Open full screen", which loads the viewer top-level; that path takes touch.
+  // Exercise the phone’s “Open full screen” path in landscape.
   const status0 = await notte().sessions.status(login.sessionId);
   const cdp0 = await chromium.connectOverCDP(status0.cdp_url!);
   const remote = cdp0.contexts()[0].pages()[0];
   const field = (await remote.locator('input[name="username"]').boundingBox())!;
-  const full = await viewerBrowser.newPage({ viewport: { width: 430, height: 655 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const full = await viewerBrowser.newPage({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await full.goto(login.viewerUrl);
   await full.waitForTimeout(7000);
   const canvas = (await full.frames().find((f) => f.url().includes("inspector"))!.locator("canvas").first().boundingBox())!;
-  const k = canvas.width / 430;
+  const k = canvas.width / width;
   const tap = { x: canvas.x + (field.x + field.width / 2) * k, y: canvas.y + (field.y + field.height / 2) * k };
   await full.touchscreen.tap(tap.x, tap.y); // interactive=1: first tap activates the viewer
   await full.waitForTimeout(500);

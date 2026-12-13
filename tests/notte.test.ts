@@ -6,5 +6,5 @@ describe("live viewer", () => {
     expect(embedUrl("https://console.notte.cc/static/viewer?ws=wss://x&jwt=y")).toBe(
       "https://console.notte.cc/static/viewer?ws=wss://x&jwt=y&mode=embed-minimal&interactive=1",
     ));
-  it("defaults to the 430x655 mobile viewport", () => expect(viewerAspectRatio()).toBe("430 / 655"));
+  it("defaults to the 1280x800 desktop viewport", () => expect(viewerAspectRatio()).toBe("1280 / 800"));
 });
