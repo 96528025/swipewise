@@ -30,7 +30,10 @@ export async function runChore(choreId: string, opts: RunOptions = {}): Promise<
 
   await observe({ name: `chore.${choreId}`, type: "agent", userId, sessionId: run.id }, async () => {
     patch({ traceId: getCurrentTraceId() });
-    const { sessionId, viewerUrl } = await startAgentSession(profileId);
+    const { sessionId, viewerUrl } = await startAgentSession(profileId).catch((error) => {
+      patch({ status: "failed", endedAt: now(), error: "Could not start the browser. Try again." });
+      throw error;
+    });
     patch({ sessionId, viewerUrl });
     updateCurrentTrace({ tags: [choreId], metadata: { notteSessionId: sessionId, profileId } });
     opts.onStart?.(read().runs.find((r) => r.id === run.id)!);
