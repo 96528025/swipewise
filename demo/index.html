@@ -26,19 +26,26 @@ b,strong{color:var(--ink)}
 .say{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:14px 28px;font-size:17px;line-height:1.4;display:none}
 body.notes .say{display:block}
 /* slide 1 */
-.hero{flex:1;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:28px}
-.shop{width:270px}
-.sign{border:2px solid;background:#fff;color:#c8102e;font:800 24px/1 Georgia,serif;letter-spacing:.04em;text-align:center;padding:12px 6px;box-shadow:4px 4px var(--ink)}
-.awning{height:32px;margin:10px -10px 0;border:2px solid;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,#f47868 0 24px,#fff 24px 48px)}
-.front{display:flex;justify-content:space-around;align-items:flex-end;height:120px;border:2px solid;border-top:0;background:#fbe9c6;padding:0 12px}
-.window{width:28%;height:64px;margin-bottom:24px;border:2px solid;background:#bfe3ee}
-.door{width:24%;height:96px;border:2px solid;border-bottom:0;background:#8a5a3c}
-.q{font:900 400px/.8 Georgia,serif;color:var(--red);text-shadow:7px 7px var(--ink);animation:wob 2.4s ease-in-out infinite}
+.s1{padding:0;overflow:hidden;background:#222}
+.s1 .bg{position:absolute;left:0;top:-150px;width:100%;height:auto}
+.s1 .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(10,10,20,.55) 68%,rgba(10,10,20,.92) 100%)}
+.s1 .q{position:absolute;left:50%;top:268px;margin-left:-86px;font:900 360px/.8 Georgia,serif;color:var(--red);-webkit-text-stroke:5px #fff;text-shadow:8px 8px 0 rgba(0,0,0,.55);animation:wob 2.4s ease-in-out infinite;z-index:3}
 @keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.04)}}
-.fan{display:flex;justify-content:center;padding-left:40px}
-.pc{width:92px;height:140px;margin-left:-26px;border:2px solid var(--ink);border-radius:9px;box-shadow:3px 3px var(--ink);padding:9px 8px;display:flex;flex-direction:column;gap:8px;transform-origin:50% 100%;font:700 10.5px/1.15 system-ui}
-.pc i{width:22px;height:16px;border:1.5px solid var(--ink);border-radius:3px;background:#ffe08a}
-.pc span{max-width:64%}
+.s1 .cards{position:absolute;left:0;right:0;top:384px;height:190px;z-index:2}
+.cc{position:absolute;width:214px;height:135px;border-radius:11px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.25);font-family:system-ui,sans-serif;transform-origin:50% 100%;overflow:hidden}
+.cc .brand{font-weight:800;font-size:15px;line-height:1.05;letter-spacing:-.01em}
+.cc .brand small{display:block;font:600 9.5px/1.2 system-ui;letter-spacing:.14em;opacity:.85;margin-top:2px}
+.cc .chip{position:absolute;left:14px;top:50px;width:30px;height:23px;border-radius:5px;background:linear-gradient(135deg,#f1d27a,#b88a2c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.cc .chip::after{content:"";position:absolute;inset:5px 9px;border-left:1px solid rgba(0,0,0,.3);border-right:1px solid rgba(0,0,0,.3)}
+.cc .no{position:absolute;left:14px;bottom:28px;font:600 12.5px/1 ui-monospace,monospace;letter-spacing:.11em}
+.cc .nm{position:absolute;left:14px;bottom:11px;font:600 9.5px/1 system-ui;letter-spacing:.12em}
+.cc .net{position:absolute;right:13px;bottom:10px;font:800 italic 14px/1 system-ui;letter-spacing:.02em}
+.cc .net.mc{width:36px;height:22px;font-size:0}.cc .net.mc::before,.cc .net.mc::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%}
+.cc .net.mc::before{left:0;background:#eb3b2e}.cc .net.mc::after{right:0;background:#f5a623;opacity:.9}
+.cc .dot{position:absolute;left:84px;top:-34px;width:84px;height:84px;border-radius:50%;background:#f58220;opacity:.95}
+.ask1{position:absolute;left:0;right:0;bottom:26px;text-align:center;z-index:4;color:#fff}
+.ask1 h1{font-size:50px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.ask1 p{color:#e6e6ee;font-size:18px;margin-top:8px}
 /* chat */
 .phone{width:400px;border:3px solid var(--ink);border-radius:28px;background:#fff;box-shadow:6px 6px var(--ink);padding:18px 16px;display:flex;flex-direction:column;gap:10px}
 .phone .who{text-align:center;font:600 13px/1 system-ui;color:var(--muted);padding-bottom:8px;border-bottom:1px solid #ddd}
@@ -67,14 +74,12 @@ th{font:700 12px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:up
 <div class="deck">
 
 <!-- 1 -->
-<section class="slide" data-say="I have eight credit cards. Every quarter the 5% categories change. At the register I never remember which card to use, and checking each card is a chore. So I built Swipewise.">
-  <div class="hero">
-    <div class="shop"><div class="sign">TRADER JOE’S</div><div class="awning"></div><div class="front"><span class="window"></span><span class="door"></span><span class="window"></span></div></div>
-    <div class="q">?</div>
-    <div class="fan" id="fan"></div>
-  </div>
-  <h1>I’m at Trader Joe’s. I have 8 cards.<br>Which one do I use?</h1>
-  <div class="foot"><span>Swipewise · evidence-based cash back agent</span><span>Personal Agents Hackathon</span></div>
+<section class="slide s1" data-say="I'm standing at the checkout at Trader Joe's with eight credit cards. Every quarter the 5% categories change. Which card should I use? I never remember, and checking each one is a chore. So I built Swipewise.">
+  <img class="bg" src="assets/store.jpg" alt="">
+  <div class="shade"></div>
+  <div class="cards" id="fan"></div>
+  <div class="q">?</div>
+  <div class="ask1"><h1>Which card should I use at checkout?</h1><p>我应该用哪张信用卡结账？ · Swipewise, an evidence-based cash back agent</p></div>
 </section>
 
 <!-- 2 -->
@@ -235,9 +240,16 @@ th{font:700 12px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:up
 </div>
 <div class="say" id="say"></div>
 <script>
-const names=["Apple Card","Discover it","Bilt Mastercard","Chase Freedom Unlimited","Chase Freedom","Chase Freedom Flex","Amex Hilton Honors","Chase IHG Traveler"];
-const cols=["#9994fa","#f47868","#ffca5f","#77c779","#6fb7f0","#f3a6d0","#c9c9d2","#191921"];
-document.getElementById("fan").innerHTML=names.map((n,i)=>{const d=i-3.5;return `<div class="pc" style="background:${cols[i]};${i==7?"color:#fff;":""}transform:rotate(${d*5}deg) translateY(${d*d*3}px)"><i></i><span>${n}</span></div>`}).join("");
+const C=[
+ {b:"Apple Card",sub:"",bg:"linear-gradient(135deg,#ffffff,#e9e9ee)",fg:"#3a3a40",net:"mc"},
+ {b:"DISCOVER",sub:"it CASH BACK",bg:"linear-gradient(135deg,#3b3f48,#15171c)",fg:"#fff",net:"",dot:1},
+ {b:"BILT",sub:"REWARDS",bg:"linear-gradient(135deg,#1b1b1f,#000)",fg:"#fff",net:"mc"},
+ {b:"freedom",sub:"UNLIMITED",bg:"linear-gradient(135deg,#0b3c8c,#1f73d1 70%,#58a6ee)",fg:"#fff",net:"VISA"},
+ {b:"freedom",sub:"CASH BACK",bg:"linear-gradient(135deg,#2e8fd6,#8fd0f5)",fg:"#fff",net:"VISA"},
+ {b:"freedom",sub:"FLEX",bg:"linear-gradient(135deg,#aeb4bf,#e9ecf1 55%,#8d95a3)",fg:"#17305e",net:"mc"},
+ {b:"Hilton Honors",sub:"AMERICAN EXPRESS",bg:"linear-gradient(135deg,#f4f6fa,#c9d3e3)",fg:"#0b3a7a",net:"AMEX"},
+ {b:"IHG One Rewards",sub:"TRAVELER",bg:"linear-gradient(135deg,#0d4d57,#12838c 70%,#1a2b33)",fg:"#fff",net:"mc"}];
+document.getElementById("fan").innerHTML=C.map((c,i)=>{const d=i-3.5;const x=110+i*121;return `<div class="cc" style="left:${x}px;top:${d*d*5}px;background:${c.bg};color:${c.fg};transform:rotate(${d*5.5}deg)">${c.dot?'<span class="dot"></span>':""}<div class="brand">${c.b}<small>${c.sub}</small></div><span class="chip"></span><span class="no">0000 1234 5678 90${10+i}</span><span class="nm">ALEX SAMPLE</span><span class="net ${c.net==="mc"?"mc":""}">${c.net==="mc"?"":c.net}</span></div>`}).join("");
 const slides=[...document.querySelectorAll(".slide")];let cur=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
 function show(){slides.forEach((s,i)=>s.classList.toggle("on",i===cur));document.getElementById("say").textContent=slides[cur].dataset.say;history.replaceState(null,"","#"+(cur+1));fit()}
 function fit(){const k=Math.min(innerWidth/1360,(innerHeight-(document.body.classList.contains("notes")?90:0))/790);slides.forEach(s=>s.style.transform=`scale(${k})`)}
