@@ -32,17 +32,22 @@ body.notes .say{display:block}
 .s1 .q{position:absolute;left:50%;top:268px;margin-left:-86px;font:900 360px/.8 Georgia,serif;color:var(--red);-webkit-text-stroke:5px #fff;text-shadow:8px 8px 0 rgba(0,0,0,.55);animation:wob 2.4s ease-in-out infinite;z-index:3}
 @keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.04)}}
 .s1 .cards{position:absolute;left:0;right:0;top:384px;height:190px;z-index:2}
-.cc{position:absolute;width:214px;height:135px;border-radius:11px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.25);font-family:system-ui,sans-serif;transform-origin:50% 100%;overflow:hidden}
-.cc .brand{font-weight:800;font-size:15px;line-height:1.05;letter-spacing:-.01em}
-.cc .brand small{display:block;font:600 9.5px/1.2 system-ui;letter-spacing:.14em;opacity:.85;margin-top:2px}
-.cc .chip{position:absolute;left:14px;top:50px;width:30px;height:23px;border-radius:5px;background:linear-gradient(135deg,#f1d27a,#b88a2c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.cc{position:absolute;width:214px;height:135px;border-radius:11px;padding:12px 14px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.22);font-family:system-ui,sans-serif;transform-origin:50% 100%;overflow:hidden}
+/* light streaks across the card face, like printed card art */
+.cc::before{content:"";position:absolute;left:-30%;top:38%;width:170%;height:120%;border-radius:50%;border-top:26px solid var(--streak,rgba(255,255,255,.16));transform:rotate(-9deg);filter:blur(7px)}
+.cc::after{content:"";position:absolute;left:-10%;top:62%;width:150%;height:90%;border-radius:50%;border-top:10px solid var(--streak,rgba(255,255,255,.16));transform:rotate(-5deg);filter:blur(3px)}
+.cc>*{position:absolute;z-index:1}
+.cc .brand{left:14px;top:11px;font:italic 800 19px/1 system-ui;letter-spacing:-.02em}
+.cc .brand small{display:block;font:800 9.5px/1 system-ui;font-style:normal;letter-spacing:.13em;margin:3px 0 0 26px;color:var(--sub,inherit)}
+.cc .brand.plain{font-style:normal;font-size:16px}.cc .brand.plain small{margin-left:0}
+.cc .chip{left:16px;top:54px;width:31px;height:24px;border-radius:5px;background:linear-gradient(135deg,#f2f2f2,#a9adb3);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 .cc .chip::after{content:"";position:absolute;inset:5px 9px;border-left:1px solid rgba(0,0,0,.3);border-right:1px solid rgba(0,0,0,.3)}
-.cc .no{position:absolute;left:14px;bottom:28px;font:600 12.5px/1 ui-monospace,monospace;letter-spacing:.11em}
-.cc .nm{position:absolute;left:14px;bottom:11px;font:600 9.5px/1 system-ui;letter-spacing:.12em}
-.cc .net{position:absolute;right:13px;bottom:10px;font:800 italic 14px/1 system-ui;letter-spacing:.02em}
+.cc .wave{right:16px;top:54px;width:22px;height:24px}
+.cc .nm{left:16px;bottom:13px;font:600 11px/1 ui-monospace,monospace;letter-spacing:.2em}
+.cc .net{right:13px;bottom:10px;font:800 italic 19px/1 system-ui;letter-spacing:.01em}
+.cc .net.sm{font:800 9px/1.05 system-ui;font-style:normal;letter-spacing:.06em;text-align:right}
 .cc .net.mc{width:36px;height:22px;font-size:0}.cc .net.mc::before,.cc .net.mc::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%}
 .cc .net.mc::before{left:0;background:#eb3b2e}.cc .net.mc::after{right:0;background:#f5a623;opacity:.9}
-.cc .dot{position:absolute;left:84px;top:-34px;width:84px;height:84px;border-radius:50%;background:#f58220;opacity:.95}
 .ask1{position:absolute;left:0;right:0;bottom:26px;text-align:center;z-index:4;color:#fff}
 .ask1 h1{font-size:50px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .ask1 p{color:#e6e6ee;font-size:18px;margin-top:8px}
@@ -241,15 +246,16 @@ th{font:700 12px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:up
 <div class="say" id="say"></div>
 <script>
 const C=[
- {b:"Apple Card",sub:"",bg:"linear-gradient(135deg,#ffffff,#e9e9ee)",fg:"#3a3a40",net:"mc"},
- {b:"DISCOVER",sub:"it CASH BACK",bg:"linear-gradient(135deg,#3b3f48,#15171c)",fg:"#fff",net:"",dot:1},
- {b:"BILT",sub:"REWARDS",bg:"linear-gradient(135deg,#1b1b1f,#000)",fg:"#fff",net:"mc"},
- {b:"freedom",sub:"UNLIMITED",bg:"linear-gradient(135deg,#0b3c8c,#1f73d1 70%,#58a6ee)",fg:"#fff",net:"VISA"},
- {b:"freedom",sub:"CASH BACK",bg:"linear-gradient(135deg,#2e8fd6,#8fd0f5)",fg:"#fff",net:"VISA"},
- {b:"freedom",sub:"FLEX",bg:"linear-gradient(135deg,#aeb4bf,#e9ecf1 55%,#8d95a3)",fg:"#17305e",net:"mc"},
- {b:"Hilton Honors",sub:"AMERICAN EXPRESS",bg:"linear-gradient(135deg,#f4f6fa,#c9d3e3)",fg:"#0b3a7a",net:"AMEX"},
- {b:"IHG One Rewards",sub:"TRAVELER",bg:"linear-gradient(135deg,#0d4d57,#12838c 70%,#1a2b33)",fg:"#fff",net:"mc"}];
-document.getElementById("fan").innerHTML=C.map((c,i)=>{const d=i-3.5;const x=110+i*121;return `<div class="cc" style="left:${x}px;top:${d*d*5}px;background:${c.bg};color:${c.fg};transform:rotate(${d*5.5}deg)">${c.dot?'<span class="dot"></span>':""}<div class="brand">${c.b}<small>${c.sub}</small></div><span class="chip"></span><span class="no">0000 1234 5678 90${10+i}</span><span class="nm">ALEX SAMPLE</span><span class="net ${c.net==="mc"?"mc":""}">${c.net==="mc"?"":c.net}</span></div>`}).join("");
+ {b:"Apple Card",sub:"",plain:1,bg:"linear-gradient(135deg,#ffffff,#ececf1)",fg:"#3a3a40",streak:"rgba(0,0,0,.04)",net:"mc"},
+ {b:"DISCOVER",sub:"it  CASH BACK",plain:1,bg:"linear-gradient(120deg,#20242c,#3c4250 55%,#14161b)",fg:"#fff",streak:"rgba(245,130,32,.75)",sub2:"#ffb066",net:"DISCOVER",sm:1},
+ {b:"BILT",sub:"REWARDS",plain:1,bg:"linear-gradient(135deg,#232327,#000)",fg:"#fff",streak:"rgba(255,255,255,.10)",net:"mc"},
+ {b:"freedom",sub:"UNLIMITED",bg:"linear-gradient(120deg,#06245c,#0d4aa8 55%,#061d4a)",fg:"#fff",streak:"rgba(120,190,255,.45)",sub2:"#8fd14f",net:"VISA"},
+ {b:"freedom",sub:"",bg:"linear-gradient(120deg,#1670c4,#5db4ee 55%,#0f5aa6)",fg:"#fff",streak:"rgba(255,255,255,.40)",net:"VISA"},
+ {b:"freedom",sub:"FLEX",bg:"linear-gradient(120deg,#8e97a6,#e6e9ee 50%,#7c8696)",fg:"#12305f",streak:"rgba(255,255,255,.65)",sub2:"#1f6fd0",net:"mc"},
+ {b:"Hilton Honors",sub:"AMERICAN EXPRESS",plain:1,bg:"linear-gradient(120deg,#eef1f6,#ffffff 50%,#c4cfe0)",fg:"#0b3a7a",streak:"rgba(11,58,122,.14)",net:"AMERICAN<br>EXPRESS",sm:1},
+ {b:"IHG One Rewards",sub:"TRAVELER",plain:1,bg:"linear-gradient(120deg,#083e47,#12838c 55%,#0a2a31)",fg:"#fff",streak:"rgba(140,235,235,.40)",net:"mc"}];
+const WAVE='<svg class="wave" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8c2 2.5 2 5.500 0 8"/><path d="M9 5c3.500 4 3.500 10 0 14"/><path d="M14 2c5 6 5 14 0 20"/></svg>';
+document.getElementById("fan").innerHTML=C.map((c,i)=>{const d=i-3.5;const x=110+i*121;return `<div class="cc" style="left:${x}px;top:${d*d*5}px;background:${c.bg};color:${c.fg};--streak:${c.streak};--sub:${c.sub2||"inherit"};transform:rotate(${d*5.5}deg)"><div class="brand ${c.plain?"plain":""}">${c.b}<small>${c.sub}</small></div><span class="chip"></span>${WAVE}<span class="nm">A. SAMPLE</span><span class="net ${c.net==="mc"?"mc":""} ${c.sm?"sm":""}">${c.net==="mc"?"":c.net}</span></div>`}).join("");
 const slides=[...document.querySelectorAll(".slide")];let cur=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
 function show(){slides.forEach((s,i)=>s.classList.toggle("on",i===cur));document.getElementById("say").textContent=slides[cur].dataset.say;history.replaceState(null,"","#"+(cur+1));fit()}
 function fit(){const k=Math.min(innerWidth/1360,(innerHeight-(document.body.classList.contains("notes")?90:0))/790);slides.forEach(s=>s.style.transform=`scale(${k})`)}
