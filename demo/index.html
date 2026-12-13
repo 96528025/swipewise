@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swipewise demo</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#191921;--muted:#53545f;--paper:#fafaf7;--accent:#c6c4ff;--red:#e0162b;--teal:#399694}
+html,body{margin:0;height:100%;background:var(--teal);color:var(--ink);font:20px/1.45 system-ui,sans-serif;overflow:hidden}
+.deck{position:fixed;inset:0;display:grid;place-items:center}
+.slide{display:none;width:1280px;height:720px;background:var(--paper);border:3px solid var(--ink);border-radius:8px;box-shadow:8px 8px var(--ink);padding:48px 64px;position:absolute;transform-origin:center;flex-direction:column}
+.slide.on{display:flex}
+h1{font-size:54px;line-height:1.08;letter-spacing:-.045em;margin:0}
+h2{font-size:38px;line-height:1.12;letter-spacing:-.04em;margin:0 0 6px}
+.kicker{font:700 14px/1 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+p{margin:0;color:var(--muted)}
+b,strong{color:var(--ink)}
+.row{display:flex;gap:32px;align-items:center}
+.grow{flex:1;min-width:0}
+.box{border:2px solid var(--ink);border-radius:6px;background:#fff;box-shadow:4px 4px var(--ink);padding:18px 20px}
+.yellow{background:#fff4c8}.green{background:#e4f6e6}.lav{background:#ecebff}
+.mono{font:13px/1.5 ui-monospace,monospace;color:var(--muted)}
+.tag{display:inline-block;font:700 12px/1 ui-monospace,monospace;border:2px solid var(--ink);border-radius:4px;padding:5px 8px;background:var(--accent);margin-right:6px}
+.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font:12px/1 ui-monospace,monospace;color:var(--muted)}
+.say{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:14px 28px;font-size:17px;line-height:1.4;display:none}
+body.notes .say{display:block}
+/* slide 1 */
+.hero{flex:1;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:28px}
+.shop{width:270px}
+.sign{border:2px solid;background:#fff;color:#c8102e;font:800 24px/1 Georgia,serif;letter-spacing:.04em;text-align:center;padding:12px 6px;box-shadow:4px 4px var(--ink)}
+.awning{height:32px;margin:10px -10px 0;border:2px solid;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,#f47868 0 24px,#fff 24px 48px)}
+.front{display:flex;justify-content:space-around;align-items:flex-end;height:120px;border:2px solid;border-top:0;background:#fbe9c6;padding:0 12px}
+.window{width:28%;height:64px;margin-bottom:24px;border:2px solid;background:#bfe3ee}
+.door{width:24%;height:96px;border:2px solid;border-bottom:0;background:#8a5a3c}
+.q{font:900 400px/.8 Georgia,serif;color:var(--red);text-shadow:7px 7px var(--ink);animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.04)}}
+.fan{display:flex;justify-content:center;padding-left:40px}
+.pc{width:92px;height:140px;margin-left:-26px;border:2px solid var(--ink);border-radius:9px;box-shadow:3px 3px var(--ink);padding:9px 8px;display:flex;flex-direction:column;gap:8px;transform-origin:50% 100%;font:700 10.5px/1.15 system-ui}
+.pc i{width:22px;height:16px;border:1.5px solid var(--ink);border-radius:3px;background:#ffe08a}
+.pc span{max-width:64%}
+/* chat */
+.phone{width:400px;border:3px solid var(--ink);border-radius:28px;background:#fff;box-shadow:6px 6px var(--ink);padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+.phone .who{text-align:center;font:600 13px/1 system-ui;color:var(--muted);padding-bottom:8px;border-bottom:1px solid #ddd}
+.me,.bot{max-width:86%;padding:10px 14px;border-radius:18px;font-size:15.5px;line-height:1.35}
+.me{align-self:flex-end;background:#2f8cff;color:#fff}
+.bot{align-self:flex-start;background:#e9e9eb;color:var(--ink)}
+ul{margin:0;padding-left:20px}li{margin-bottom:8px}
+.ev li{font-size:16px;color:var(--muted)}
+/* bars, tables */
+.bar{height:22px;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;background:#2f6fe0}
+table{border-collapse:collapse;width:100%;font-size:17px}
+td,th{padding:9px 10px;border-bottom:1px solid #c9c9d2;text-align:left;vertical-align:top}
+th{font:700 12px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font:800 46px/1 system-ui;letter-spacing:-.04em;white-space:nowrap}
+.grid2 .num{font-size:36px;margin:6px 0}
+.arrow{font-size:40px;font-weight:800}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.flow{display:grid;grid-template-columns:1fr 46px 1.25fr 46px 1fr;align-items:stretch;gap:0}
+.flow .ar{display:grid;place-items:center;font-size:30px;font-weight:800}
+.small{font-size:15.5px}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 1 -->
+<section class="slide" data-say="I have eight credit cards. Every quarter the 5% categories change. At the register I never remember which card to use, and checking each card is a chore. So I built Swipewise.">
+  <div class="hero">
+    <div class="shop"><div class="sign">TRADER JOE’S</div><div class="awning"></div><div class="front"><span class="window"></span><span class="door"></span><span class="window"></span></div></div>
+    <div class="q">?</div>
+    <div class="fan" id="fan"></div>
+  </div>
+  <h1>I’m at Trader Joe’s. I have 8 cards.<br>Which one do I use?</h1>
+  <div class="foot"><span>Swipewise · evidence-based cash back agent</span><span>Personal Agents Hackathon</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-say="I text it from the store. It answers with the card, the rate, and the dates of this quarter's promotion. Every claim comes with its source: the issuer's own sentence, and my own statement.">
+  <div class="kicker">1 · Ask before you pay</div>
+  <div class="row grow">
+    <div class="phone">
+      <div class="who">Swipewise · iMessage via Photon</div>
+      <div class="me">我在trader joes tell me which card i should use</div>
+      <div class="bot">Use <b>Chase Freedom</b> at Trader Joe’s: <b>5% back</b>. Why: Grocery Stores (excluding Walmart and Target) is its 5% category from Oct 1, 2026 to Dec 31, 2026.</div>
+    </div>
+    <div class="grow">
+      <h2>The answer comes with evidence</h2>
+      <p style="margin-bottom:16px">Two sources behind every answer.</p>
+      <div class="box" style="margin-bottom:14px"><span class="tag">RATE</span><b>The issuer’s own words</b>
+        <p class="small" style="margin-top:6px">“Earn 5% cash back on up to $1,500 in rotating categories each quarter you activate.”</p>
+        <p class="mono">chase.com · read 2026-12-13 · approved by me</p></div>
+      <div class="box"><span class="tag">CATEGORY</span><b>My own statement</b>
+        <p class="small" style="margin-top:6px">“TRADER JOE’S #123” posted as “Grocery stores”, 5% credited.</p>
+        <p class="mono">posted transaction · read by the agent in a Notte browser</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Real answer from the running agent</span><span>2 / 8</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-say="The rule I care most about: it never uses the model's memory for a rate. A rate can only come from three places, and the model must copy the exact sentence. If that sentence is not literally in the source, the rule is dropped. And nothing is saved until I approve it.">
+  <div class="kicker">2 · Evidence-based</div>
+  <h2>No rule, no number.</h2>
+  <p style="margin-bottom:22px">The model never answers a rate from memory. A rate exists only if it has a source and a quote.</p>
+  <div class="grid3">
+    <div class="box"><span class="tag">A</span><b>Issuer’s website</b><p class="small" style="margin-top:8px">The agent opens discover.com, chase.com and apple.com in a <b>Notte</b> browser and reads the rates.</p></div>
+    <div class="box"><span class="tag">B</span><b>An email I forward</b><p class="small" style="margin-top:8px">“Activate your Jan–Mar 5% categories.” I forward it over iMessage. Ten seconds.</p></div>
+    <div class="box"><span class="tag">C</span><b>My bank app screenshot</b><p class="small" style="margin-top:8px">The benefits screen: categories, cap progress, activated or not.</p></div>
+  </div>
+  <div class="row" style="margin-top:22px;gap:18px">
+    <div class="box lav grow"><b>Quote check</b><p class="small">The exact sentence must be found word for word in the source, or the rule is thrown away.</p></div>
+    <div class="arrow">→</div>
+    <div class="box yellow grow"><b>I approve</b><p class="small">“Save rules” or reply “yes”. Until then, nothing is stored.</p></div>
+    <div class="arrow">→</div>
+    <div class="box green grow"><b>memory.md</b><p class="small">Readable by a human: every rule with quote, source and date.</p></div>
+  </div>
+  <div class="foot"><span>16 rules on file, 0 dropped by the quote check in the issuer lookup</span><span>3 / 8</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-say="The 5% is capped at 75 dollars a quarter. From a screenshot of my bank app it knows I've earned 55 of 75, so about 400 dollars of spending is left at 5%. When the cap is used up, it stops recommending that card and tells me why.">
+  <div class="kicker">3 · It knows the cap</div>
+  <div class="row grow">
+    <div class="box" style="width:440px">
+      <div class="mono">From my bank app · card digits never read</div>
+      <h2 style="font-size:26px;margin-top:8px">5% bonus categories</h2>
+      <p class="small"><b>Oct – Dec</b><br>Grocery Stores (excluding Walmart and Target), Dining</p>
+      <div class="bar" style="margin:12px 0 4px"><i style="width:73.3%"></i></div>
+      <div class="row" style="justify-content:space-between"><span class="small">✓ Activated</span><b>$55 / $75</b></div>
+      <p class="small" style="margin-top:14px"><b>Jan – Mar</b><br>Grocery Stores… · not activated yet</p>
+    </div>
+    <div class="grow">
+      <h2>$20 of 5% left.<br>About $400 more spending.</h2>
+      <ul class="ev" style="margin-top:16px">
+        <li><b>Cap not reached:</b> keep using Chase Freedom at 5%, and say how much is left.</li>
+        <li><b>Cap used up:</b> “Not using Chase Freedom 5%. Cap reached: $75 of $75.” Switch to the next best card.</li>
+        <li><b>Not activated:</b> the rate is not used at all.</li>
+        <li><b>Card not named in the screenshot:</b> it asks me which card, it does not guess.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Extraction tested on a real screenshot · full cap tested in simulation</span><span>4 / 8</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-say="Two days later the purchase posts. Every day the agent logs into the bank in a Notte browser and compares what it predicted with what the bank actually credited. It predicted 25 dollars 40, the bank paid 12 dollars 6. It explains every dollar of the gap. Three were its own wrong beliefs. One was the bank's mistake.">
+  <div class="kicker">4 · Daily check: predicted vs credited</div>
+  <div class="row" style="margin-bottom:16px">
+    <div><p class="mono">I PREDICTED</p><div class="num">$25.40</div></div>
+    <div class="arrow">−</div>
+    <div><p class="mono">BANK CREDITED</p><div class="num">$12.06</div></div>
+    <div class="arrow">=</div>
+    <div><p class="mono">GAP</p><div class="num" style="color:var(--red)">$13.34</div></div>
+  </div>
+  <table>
+    <tr><th>Merchant</th><th>Gap</th><th>Whose mistake</th><th>Evidence on the statement</th></tr>
+    <tr><td>Costco</td><td>$5.68</td><td>Mine</td><td>Posted as Wholesale clubs, not grocery. 1% credited.</td></tr>
+    <tr><td>Target</td><td>$3.46</td><td>Mine</td><td>Posted as Discount stores. Chase’s rule says “excluding Target”.</td></tr>
+    <tr><td>Sheng Kee Bakery</td><td>$0.74</td><td>Mine</td><td>Posted as Bakeries, not restaurants. 1% credited.</td></tr>
+    <tr><td>Din Tai Fung</td><td>$3.46</td><td><b style="color:var(--red)">The bank’s</b></td><td>Posted as Restaurants. Discover’s own rule says 5%. Only 1% credited.</td></tr>
+  </table>
+  <div class="foot"><span>Real agent run on a demo bank (CardHub) · fake money, as the rules require</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-say="This is the part I care about. The agent does not quietly change its mind. It sends me the evidence and asks. I reply yes. Only then does its memory change. And it only asks when the correction would change which card it recommends. For the bank's mistake, with my approval, it filed a claim.">
+  <div class="kicker">5 · A human is always the last step</div>
+  <div class="row grow">
+    <div class="phone">
+      <div class="who">Swipewise · iMessage via Photon</div>
+      <div class="bot">Update my notes? <b>Sheng Kee Bakery</b> posts as “bakery”, not “dining”. Evidence: statement 12-03, Discover it credited 1%. I would switch my advice from Discover it (5% expected) to Apple Card.<br><br>Reply “yes” to approve all 3, “no” to reject.</div>
+      <div class="me">yes</div>
+      <div class="bot">Saved. 3 updates approved by you.</div>
+    </div>
+    <div class="grow">
+      <h2>It learns, but only with my yes.</h2>
+      <div class="grid2" style="margin-top:18px">
+        <div class="box green"><p class="mono">BEST-CARD PICKS</p><div class="num">7/10 → 10/10</div><p class="small">after one check and my approval</p></div>
+        <div class="box green"><p class="mono">UNEXPLAINED GAP</p><div class="num">$13.34 → $3.46</div><p class="small">what is left is the bank’s</p></div>
+      </div>
+      <div class="box yellow" style="margin-top:18px"><b>Claim filed with my approval</b>
+        <p class="small">Missing cash back, Din Tai Fung, $3.46 · case RC-16918. The submit button is blocked until a human approves, and the agent cross-checks merchant and amount on the page first.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Before I approve, picks stay at 7/10. That is the design.</span><span>6 / 8</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-say="How it's built. I talk to it over iMessage through Photon. The agent runs inside a smol machine, so my keys never enter the sandbox. It uses a Notte browser to read issuer pages and my bank. Every step is a span in traceroot, and the agent reads its own trace after each run.">
+  <div class="kicker">6 · How it is built</div>
+  <h2>Four sponsor tools, one job each.</h2>
+  <p style="margin-bottom:26px">I text it. It works in a sandbox, through a browser, and every step is on record.</p>
+  <div class="flow" style="margin-bottom:22px">
+    <div class="box"><span class="tag">PHOTON</span><p class="small" style="margin-top:8px"><b>Me, on iMessage.</b> Ask which card, forward issuer emails, reply yes or no. Signed webhook in, API out.</p></div>
+    <div class="ar">⇄</div>
+    <div class="box lav"><span class="tag">SMOL MACHINES</span><p class="small" style="margin-top:8px"><b>The agent loop runs in a microVM.</b> Egress allowlist. Real keys stay on the host, the VM sees placeholders.<br><span class="mono">Claude Sonnet 5.5 decides each step</span></p></div>
+    <div class="ar">→</div>
+    <div class="box"><span class="tag">NOTTE</span><p class="small" style="margin-top:8px"><b>The agent’s browser.</b> Reads issuer pages. Logs into the bank with a saved profile, reads posted rows, fills the claim.</p></div>
+  </div>
+  <div class="grid3">
+    <div class="box green"><b>Card engine + memory.md</b><p class="small">Sourced rules, merchant facts with evidence, caps. Deterministic: the model does not do the math.</p></div>
+    <div class="box yellow"><b>Trust gate</b><p class="small">Commit buttons need a one-time human approval. Spend limits. Page cross-check before submit.</p></div>
+    <div class="box"><span class="tag">TRACEROOT</span><p class="small" style="margin-top:8px">One trace per run, 36 spans, 0 errors, about $0.09. The agent reads it back to write lessons.</p></div>
+  </div>
+  <div class="foot"><span>All four ran for real today</span><span>7 / 8</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-say="To be honest about where it stands: the bank is a demo portal with fake money, the daily check is started by hand, and the cap is only as fresh as my last screenshot. Today the goal is one thing: maximize cash back. Next, the goal becomes adjustable, for example travel. Thank you.">
+  <div class="kicker">7 · Honest status, and what is next</div>
+  <div class="grid2 grow" style="align-content:start">
+    <div class="box"><h2 style="font-size:28px">What is real today</h2>
+      <ul class="ev" style="margin-top:10px">
+        <li>iMessage question answered live through Photon</li>
+        <li>Rates read from issuer pages, each with its quote</li>
+        <li>Agent runs end to end: read statement, audit, claim</li>
+        <li>Ran inside a smol machine, traced in traceroot</li>
+      </ul></div>
+    <div class="box"><h2 style="font-size:28px">What is not yet</h2>
+      <ul class="ev" style="margin-top:10px">
+        <li>The bank is a demo portal, not a real issuer</li>
+        <li>The daily check is triggered by hand</li>
+        <li>Cap progress is as fresh as the last screenshot</li>
+        <li>Lessons from traces did not reduce step count</li>
+      </ul></div>
+  </div>
+  <div class="box lav" style="margin-bottom:26px"><b>Next: your goal, not only cash.</b> <span class="small" style="color:var(--muted)">Today it maximizes cash back, like a standing discount on everything. If I plan a trip in six months, the same evidence loop can prioritize flight and hotel cards.</span></div>
+  <h1 style="font-size:40px">Swipewise: the right card, with proof, and you decide.</h1>
+  <div class="foot"><span>github.com/96528025/swipewise</span><span>8 / 8</span></div>
+</section>
+
+</div>
+<div class="say" id="say"></div>
+<script>
+const names=["Apple Card","Discover it","Bilt Mastercard","Chase Freedom Unlimited","Chase Freedom","Chase Freedom Flex","Amex Hilton Honors","Chase IHG Traveler"];
+const cols=["#9994fa","#f47868","#ffca5f","#77c779","#6fb7f0","#f3a6d0","#c9c9d2","#191921"];
+document.getElementById("fan").innerHTML=names.map((n,i)=>{const d=i-3.5;return `<div class="pc" style="background:${cols[i]};${i==7?"color:#fff;":""}transform:rotate(${d*5}deg) translateY(${d*d*3}px)"><i></i><span>${n}</span></div>`}).join("");
+const slides=[...document.querySelectorAll(".slide")];let cur=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function show(){slides.forEach((s,i)=>s.classList.toggle("on",i===cur));document.getElementById("say").textContent=slides[cur].dataset.say;history.replaceState(null,"","#"+(cur+1));fit()}
+function fit(){const k=Math.min(innerWidth/1360,(innerHeight-(document.body.classList.contains("notes")?90:0))/790);slides.forEach(s=>s.style.transform=`scale(${k})`)}
+addEventListener("keydown",e=>{if(["ArrowRight"," ","PageDown","Enter"].includes(e.key)){cur=Math.min(slides.length-1,cur+1);show()}else if(["ArrowLeft","PageUp","Backspace"].includes(e.key)){cur=Math.max(0,cur-1);show()}else if(e.key.toLowerCase()==="n"){document.body.classList.toggle("notes");fit()}});
+addEventListener("click",e=>{cur=e.clientX>innerWidth/2?Math.min(slides.length-1,cur+1):Math.max(0,cur-1);show()});
+addEventListener("resize",fit);if(location.search.includes("notes"))document.body.classList.add("notes");show();
+</script>
+</body>
+</html>
