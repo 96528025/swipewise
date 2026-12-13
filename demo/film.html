@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swipewise demo film</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#191921;--muted:#53545f;--paper:#fafaf7;--accent:#c6c4ff;--red:#e0162b}
+html,body{margin:0;height:100%;background:#399694;overflow:hidden;font:17px/1.4 system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:#399694;overflow:hidden}
+.scene{position:absolute;inset:0;display:none;padding:26px 34px 76px}
+.scene.on{display:block}
+[data-at]{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+[data-at].in{opacity:1;transform:none}
+.norender [data-at]{transition:none}
+.title{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:var(--paper);z-index:9}
+.title b{display:block;font:700 15px/1 ui-monospace,monospace;letter-spacing:.16em;color:var(--muted);margin-bottom:16px}
+.title h1{font-size:62px;letter-spacing:-.045em;line-height:1.05;margin:0;max-width:1000px}
+.win,.phone,.panel{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px var(--ink)}
+.win{position:absolute;left:34px;top:26px;width:1212px;height:612px;border-radius:8px;overflow:hidden}
+.bar{height:38px;border-bottom:3px solid var(--ink);background:#eeeeec;display:flex;align-items:center;gap:10px;padding:0 14px;font:700 13px/1 ui-monospace,monospace}
+.bar i{width:18px;height:17px;border:2px solid var(--ink);border-radius:3px;background:linear-gradient(#77c779 25%,#ffca5f 25% 50%,#f47868 50% 75%,#9994fa 75%)}
+.cols{display:grid;grid-template-columns:420px 1fr;gap:22px;padding:22px 26px;height:571px}
+h2{font-size:23px;letter-spacing:-.035em;line-height:1.12;margin:0 0 8px}
+p{margin:0;color:var(--muted)}
+.drop{margin-top:14px;border:2px dashed var(--ink);border-radius:6px;background:#fff;padding:14px;text-align:center;font-weight:650}
+.shot{margin:10px auto 0;width:140px;border:2px solid var(--ink);border-radius:14px;background:#111;padding:14px 10px;display:grid;gap:5px;align-content:start}
+.shot span{height:15px;border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:2px solid var(--ink);border-radius:5px;padding:4px 8px;font:650 13px/1.1 system-ui;background:#fff}
+.chip.pts{background:#eee;color:var(--muted);border-style:dashed}
+.rule{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:6px 12px;margin-bottom:7px}
+.rule .src{font:700 11.5px/1 ui-monospace,monospace;color:#00675a;letter-spacing:.04em}
+.rule b{display:block;font-size:15px;margin:3px 0 1px;line-height:1.25}
+.rule q{font-size:13px;color:var(--muted);font-style:italic}
+.btn{display:inline-block;border:2px solid var(--ink);border-radius:5px;background:var(--accent);box-shadow:3px 3px var(--ink);padding:9px 20px;font-weight:700}
+.btn.hit{transform:translate(3px,3px);box-shadow:none;background:#77c779}
+.saved{background:#e4f6e6;border:2px solid #2c8a4b;border-radius:6px;padding:7px 12px;font-weight:650;margin-top:8px;font-size:15px}
+.phone{position:absolute;left:70px;top:22px;width:400px;height:620px;border-radius:34px;padding:14px 14px;display:flex;flex-direction:column;gap:9px;background:#fff}
+.who{text-align:center;font:600 12.5px/1.2 system-ui;color:var(--muted);padding-bottom:8px;border-bottom:1px solid #ddd}
+.me,.bot{max-width:88%;padding:9px 13px;border-radius:18px;font-size:14px;line-height:1.34}
+.me{align-self:flex-end;background:#2f8cff;color:#fff}
+.bot{align-self:flex-start;background:#e9e9eb}
+.bot small{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.3}
+.panel{position:absolute;left:520px;top:22px;width:726px;height:620px;border-radius:8px;padding:26px 30px}
+.kick{font:700 13px/1 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.big{font:800 52px/1 system-ui;letter-spacing:-.04em;white-space:nowrap}
+.card{width:300px;height:188px;border-radius:15px;padding:18px 20px;color:#fff;position:relative;overflow:hidden;background:linear-gradient(120deg,#1670c4,#5db4ee 55%,#0f5aa6);box-shadow:0 10px 22px rgba(0,0,0,.3)}
+.card::before{content:"";position:absolute;left:-30%;top:40%;width:170%;height:120%;border-radius:50%;border-top:34px solid rgba(255,255,255,.4);transform:rotate(-9deg);filter:blur(9px)}
+.card b{position:relative;font:italic 800 28px/1 system-ui}
+.card i{position:absolute;left:22px;top:78px;width:42px;height:32px;border-radius:6px;background:linear-gradient(135deg,#f2f2f2,#a9adb3)}
+.card u{position:absolute;left:22px;bottom:18px;text-decoration:none;font:600 14px/1 ui-monospace,monospace;letter-spacing:.2em}
+.card s{position:absolute;right:20px;bottom:14px;text-decoration:none;font:800 italic 26px/1 system-ui}
+.box{background:#fff;border:2px solid var(--ink);border-radius:6px;box-shadow:4px 4px var(--ink);padding:13px 16px;margin-top:14px}
+.tag{display:inline-block;font:700 11.5px/1 ui-monospace,monospace;border:2px solid var(--ink);border-radius:4px;padding:4px 7px;background:var(--accent);margin-right:8px}
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:6px}
+td,th{padding:8px 9px;border-bottom:1px solid #c9c9d2;text-align:left}
+th{font:700 11px/1 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr.hot td{background:#fff4c8;font-weight:650}
+.bad{color:var(--red);font-weight:800}
+.mem{font:13.5px/1.5 ui-monospace,monospace;background:#16161d;color:#d7f7dc;border-radius:6px;padding:12px 14px;margin-top:12px}
+.mem del{color:#ff8f8f}.mem ins{color:#8dffa0;text-decoration:none}
+#cap{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;padding:0 30px;text-align:center}
+#note{position:absolute;right:12px;bottom:64px;font:11px/1 ui-monospace,monospace;color:rgba(255,255,255,.85)}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- SCENE 1: setup (0-27s) -->
+<div class="scene" data-from="0" data-to="27">
+  <div class="title" data-until="2.6"><div><b>SCENE 1 · SETUP</b><h1>Welcome to Swipewise.<br>What credit cards do you have?</h1></div></div>
+  <div class="win">
+    <div class="bar"><i></i>Swipewise · setup</div>
+    <div class="cols">
+      <div>
+        <h2>1. Your wallet</h2>
+        <p>Send a screenshot of Apple Wallet. Only card names are read, never numbers.</p>
+        <div class="drop" data-at="3.2">Apple Wallet screenshot uploaded
+          <div class="shot"><span style="background:#f2f2f2"></span><span style="background:#f58220"></span><span style="background:#222;border:1px solid #555"></span><span style="background:#0d4aa8"></span><span style="background:#5db4ee"></span><span style="background:#c9ced6"></span><span style="background:#dfe6f2"></span><span style="background:#12838c"></span></div>
+        </div>
+        <div data-at="5.4" style="margin-top:12px"><b>Found 8 cards.</b> 5 earn cash back. 3 earn points and are not compared.
+          <div class="chips"><span class="chip">Apple Card</span><span class="chip">Discover it</span><span class="chip">Chase Freedom Unlimited</span><span class="chip">Chase Freedom</span><span class="chip">Chase Freedom Flex</span><span class="chip pts">Bilt</span><span class="chip pts">Amex Hilton Honors</span><span class="chip pts">Chase IHG Traveler</span></div>
+        </div>
+      </div>
+      <div>
+        <h2 data-at="8">2. Reading each issuer’s own page for your cash back rates</h2>
+        <div class="rule" data-at="9.6"><span class="src">discover.com · read in a Notte browser</span><b>Discover it: 5% on Restaurants, Entertainment, Utilities · Oct 1 – Dec 31, 2026</b><q>Earn 5% Cashback Bonus at Restaurants, Entertainment and Utilities, now to December 31, 2026…</q></div>
+        <div class="rule" data-at="11.6"><span class="src">chase.com · read in a Notte browser</span><b>Chase Freedom / Freedom Flex: 5% on Grocery (excluding Walmart and Target), Dining · Oct 1 – Dec 31, 2026</b><q>Earn 5% cash back on up to $1,500 in rotating categories each quarter you activate.</q></div>
+        <div class="rule" data-at="13.6"><span class="src">chase.com · read in a Notte browser</span><b>Chase Freedom Unlimited: 3% dining, 3% drugstores, 1.5% everything else</b><q>Earn 1.5% on all other purchases.</q></div>
+        <div class="rule" data-at="15.6"><span class="src">apple.com · read in a Notte browser</span><b>Apple Card: 2% with Apple Pay, 1% with the physical card</b><q>…every purchase you make using your Apple Card with Apple Pay, you get 2% Daily Cash…</q></div>
+        <div data-at="18.4" style="display:flex;align-items:center;gap:16px;margin-top:4px"><p style="flex:1"><b>3. You confirm.</b> Every rate comes with the issuer’s exact sentence. Nothing is saved until you say so.</p><span class="btn" id="save">Save rules</span></div>
+        <div class="saved" data-at="22.4">✓ Saved, approved by you. No rule, no number: I never quote a rate I cannot source.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 2: checkout (27-43s) -->
+<div class="scene" data-from="27" data-to="43">
+  <div class="title" data-until="29.4"><div><b>SCENE 2 · AT THE CHECKOUT</b><h1>I’m at Trader Joe’s.<br>Which card do I use?</h1></div></div>
+  <div class="phone">
+    <div class="who">Swipewise<br>iMessage · via Photon</div>
+    <div class="me" data-at="30.2">I’m at Trader Joe’s. Which card should I use?</div>
+    <div class="bot" data-at="32.6">Trader Joe’s: use <b>Chase Freedom (5% back)</b>.<br>Why: Grocery Stores (excluding Walmart and Target) is its 5% category from Oct 1, 2026 to Dec 31, 2026.
+      <small>Evidence:<br>- Rate: “Earn 5% cash back on up to $1,500 in rotating categories each quarter you activate.” · chase.com, read 2026-12-13, approved by you<br>- Category: no statement yet. “grocery” is a guess from the name; I will check when the charge posts</small></div>
+  </div>
+  <div class="panel">
+    <div class="kick" data-at="33.4">The answer, in two seconds</div>
+    <div style="display:flex;gap:26px;align-items:center" data-at="33.4">
+      <div class="card"><b>freedom</b><i></i><u>A. SAMPLE</u><s>VISA</s></div>
+      <div><div class="big">5% back</div><p style="font-size:19px;margin-top:8px">Oct 1 – Dec 31, 2026<br>Grocery stores</p></div>
+    </div>
+    <div class="box" data-at="35.6"><span class="tag">RATE</span><b>The issuer’s own words</b><p>From chase.com, with the exact sentence and the date it was read.</p></div>
+    <div class="box" data-at="37.4"><span class="tag">CATEGORY</span><b>Honest about what it does not know yet</b><p>“Grocery” is a guess from the store’s name. It will check the real category when the charge posts.</p></div>
+  </div>
+</div>
+
+<!-- SCENE 3: daily check (43-74s) -->
+<div class="scene" data-from="43" data-to="74">
+  <div class="title" data-until="45.6"><div><b>SCENE 3 · TWO DAYS LATER</b><h1>The charges post.<br>Did I really get 5%?</h1></div></div>
+  <div class="phone">
+    <div class="who">Swipewise<br>iMessage · via Photon</div>
+    <div class="bot" data-at="52">Daily cash back check: I predicted <b>$25.40</b>, your bank credited <b>$12.06</b>. Gap $13.34.</div>
+    <div class="bot" data-at="55">Update my notes? <b>Sheng Kee Bakery</b>: posts as “bakery”, not “dining”.
+      <small>Evidence: statement 2026-12-03, “SHENG KEE BAKERY” posted as “Bakeries”, Discover it credited 1%, I expected 5%.</small>
+      I would switch my advice from Discover it to <b>Apple Card (2%)</b>. I have NOT changed anything yet. Reply “yes” or “no”.</div>
+    <div class="me" data-at="61">yes</div>
+    <div class="bot" data-at="63">Updated my notes:<br>- Sheng Kee Bakery: now “bakery”, use Apple Card (2%)</div>
+  </div>
+  <div class="panel">
+    <div class="kick" data-at="46.2">Every day: the agent reads the bank in a Notte browser</div>
+    <table data-at="46.8">
+      <tr><th>Posted</th><th>Card</th><th>Category</th><th>I predicted</th><th>Credited</th></tr>
+      <tr><td>Trader Joe’s</td><td>Chase Freedom Flex</td><td>Grocery stores</td><td>5%</td><td>5% ✓</td></tr>
+      <tr class="hot" data-at="48.6"><td>Sheng Kee Bakery</td><td>Discover it</td><td>Bakeries</td><td>5%</td><td class="bad">1%</td></tr>
+      <tr><td>Starbucks</td><td>Discover it</td><td>Restaurants</td><td>5%</td><td>5% ✓</td></tr>
+    </table>
+    <div class="box" data-at="50" style="background:#fff4c8"><b>It thought a bakery was a restaurant.</b><p>The statement says “Bakeries”. That is not in Discover’s 5% categories, so the bank was right and the agent was wrong.</p></div>
+    <div class="mem" data-at="57.4"># memory.md<br>sheng kee bakery = <del data-until="63">dining (guess from the name)</del><ins data-at="63">bakery · APPROVED by you · evidence: statement 2026-12-03, 1% credited</ins></div>
+    <div data-at="66" style="display:flex;gap:18px;margin-top:16px;align-items:center"><div class="big" style="font-size:40px">7/10 → 10/10</div><p>best-card picks after one check and my approval. A human is always the last step.</p></div>
+  </div>
+</div>
+
+<div id="cap"></div>
+<div id="note">Re-enactment using real outputs from the running agent · demo bank, fake money</div>
+</div>
+<script>
+const CAPS=[[0,"Setup takes one screenshot."],[3.2,"I upload a screenshot of my Apple Wallet. It reads card names only."],[8,"The agent opens each issuer’s own page in a Notte browser and reads my rates."],[18.4,"It shows me every rate with the issuer’s exact sentence. I confirm."],[22.4,"It never answers a rate from the model’s memory."],
+[27,"At the checkout."],[30.2,"I text it from my phone."],[32.6,"Card, rate, dates, and where each fact comes from."],[37.4,"It says what is still a guess."],
+[43,"Two days later, the purchases post."],[46.2,"Every day it compares what it predicted with what the bank actually credited."],[48.6,"Sheng Kee Bakery: predicted 5%, credited 1%."],[55,"It does not quietly change its mind. It sends me the evidence and asks."],[61,"I say yes."],[63,"Only now does its memory change."],[66,"Evidence-based. Human in the loop. It gets better every statement."]];
+const END=74, stage=document.getElementById("stage");
+function seek(t){
+  document.querySelectorAll(".scene").forEach(s=>s.classList.toggle("on",t>=+s.dataset.from&&t<+s.dataset.to));
+  document.querySelectorAll("[data-at]").forEach(e=>e.classList.toggle("in",t>=+e.dataset.at));
+  document.querySelectorAll("[data-until]").forEach(e=>e.style.display=t>=+e.dataset.until?"none":"");
+  document.getElementById("save").classList.toggle("hit",t>=21.2);
+  let c="";for(const [at,text] of CAPS) if(t>=at) c=text;document.getElementById("cap").textContent=c;
+}
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${k})`;stage.style.left=(innerWidth-1280*k)/2+"px";stage.style.top=(innerHeight-720*k)/2+"px"}
+addEventListener("resize",fit);fit();window.seek=seek;
+if(location.search.includes("render")){document.body.classList.add("norender");seek(0)}
+else{let t0=performance.now();(function loop(){const t=(performance.now()-t0)/1000;seek(Math.min(t,END));if(t<END+3)requestAnimationFrame(loop)})();addEventListener("keydown",e=>{if(e.key===" "||e.key==="r"){t0=performance.now();requestAnimationFrame(function loop(){const t=(performance.now()-t0)/1000;seek(Math.min(t,END));if(t<END+3)requestAnimationFrame(loop)})}})}
+</script>
+</body>
+</html>
