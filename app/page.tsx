@@ -14,7 +14,16 @@ type State = {
   lessons: { text: string }[];
   messages: { channel: string; direction: string; text: string; mocked?: boolean }[];
   limits: { maxPerPaymentUsd: number; maxDailyUsd: number };
+  merchantFacts: { merchant: string; category: string; evidence?: string; approvedBy?: string }[];
+  audits: { month: string; at: string; predictedUsd: number; creditedUsd: number; gapUsd: number; lines: { merchant: string; gapUsd: number; cause: string; evidence: string }[] }[];
+  proposals: { id: string; display: string; fromCategory: string; toCategory: string; evidence: string; oldAdvice: string; newAdvice: string }[];
+  wallet: { name: string; kind: string; verified: boolean }[];
+  rules: number;
+  ruleProposals: { card: string; pct: number; label: string; start?: string; end?: string; quote: string; source: string }[];
+  walletImported: boolean;
+  walletQuestions: { id: string; seen: string; options: string[] }[];
 };
+type Rec = { card: string; pct: number; category: string; source: string; text: string; reason: string; evidence: string[]; runnerUp?: { card: string; pct: number } };
 
 const post = (url: string, body: unknown) =>
   fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => {
@@ -30,9 +39,60 @@ export default function Home() {
   const [approval, setApproval] = useState<Approval>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [merchant, setMerchant] = useState("");
+  const [rec, setRec] = useState<Rec>();
+  const [importing, setImporting] = useState("");
+  async function importWallet(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = [...(e.target.files ?? [])];
+    if (!files.length) return;
+    setImporting("Reading your wallet…");
+    const body = new FormData();
+    for (const f of files) body.append("image", f);
+    const r = await fetch("/api/wallet", { method: "POST", body }).then((x) => x.json()).catch(() => ({ error: "Upload failed." }));
+    setImporting(r.error ?? `Added ${r.cards.length} cards.${r.questions ? ` I need you to confirm ${r.questions} more.` : ""}`);
+    e.target.value = "";
+    await refresh();
+  }
+  async function decideProposal(id: string, approve: boolean) {
+    await post(`/api/proposals/${id}`, { approve });
+    await refresh();
+  }
+  const [ruleMsg, setRuleMsg] = useState("");
+  const [askCard, setAskCard] = useState<{ file: File; options: string[] } | null>(null);
+  async function sendRule(file: File, card?: string) {
+    setAskCard(null);
+    setRuleMsg("Reading the screenshot…");
+    const body = new FormData();
+    body.append("image", file);
+    if (card) body.append("card", card);
+    const r = await fetch("/api/rules", { method: "POST", body }).then((x) => x.json()).catch(() => ({ error: "Upload failed." }));
+    setRuleMsg(r.error ?? `Found ${r.rules} rule${r.rules > 1 ? "s" : ""} for ${r.card}. Check the quote below.`);
+    if (r.askCard) setAskCard({ file, options: r.askCard });
+    await refresh();
+  }
+  async function uploadRule(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) await sendRule(file);
+  }
+  async function decideRules(approve: boolean) {
+    await post("/api/rules", { approve });
+    setRuleMsg(approve ? "Saved with the screenshot as evidence." : "Discarded. Nothing saved.");
+    await refresh();
+  }
+  async function answer(id: string, choice: string) {
+    await post("/api/wallet", { id, choice });
+    await refresh();
+  }
+  async function ask(e: React.FormEvent) {
+    e.preventDefault();
+    if (!merchant.trim()) return;
+    setRec(await fetch(`/api/recommend?merchant=${encodeURIComponent(merchant)}`).then((r) => r.json()));
+  }
 
   const refresh = useCallback(() => fetch("/api/state").then((r) => r.json()).then(setState), []);
   useEffect(() => void refresh(), [refresh]);
+  useEffect(() => { const t = setInterval(refresh, 4000); return () => clearInterval(t); }, [refresh]);
   useEffect(() => {
     if (!choreId && state?.chores[0]) setChoreId(state.chores.find(c => c.id === state.runs[0]?.choreId)?.id ?? state.chores[0].id);
   }, [state, choreId]);
@@ -106,7 +166,7 @@ export default function Home() {
   return (
     <main>
       <header>
-        <div className="brand"><span className="mark" aria-hidden="true" /> Personal agent</div>
+        <div className="brand"><span className="mark" aria-hidden="true" /> Swipewise · the card agent that reads your statement</div>
         <span className="muted">Powered by <strong>Notte</strong></span>
       </header>
       <div className="workspace">
@@ -161,14 +221,89 @@ export default function Home() {
             {error && <p role="alert">{error}</p>}
           </section>
           {approval && <section className="approval" aria-live="polite">
-            <h2>Payment approval</h2>
-            <strong>Pay ${approval.amountUsd.toFixed(2)} to {approval.payee}?</strong>
+            <h2>Approval needed</h2>
+            <strong>{approval.action}: ${approval.amountUsd.toFixed(2)} · {approval.payee}?</strong>
             <p>{approval.reason}</p>
             <div className="row">
               <button className="ghost" disabled={busy} onClick={() => decide(false)}>Deny</button>
               <button disabled={busy} onClick={() => decide(true)}>Approve</button>
             </div>
           </section>}
+          <section>
+            <h2>My wallet</h2>
+            <ul className="wallet">{state.wallet.map(c => <li key={c.name}>{c.name}{c.kind === "points" ? <em> · points, not compared</em> : !c.verified && <em> · no verified rule yet</em>}</li>)}</ul>
+            <label className="upload">{state.walletImported ? "Re-import from a Wallet screenshot" : "Import from a Wallet screenshot"}
+              <input type="file" accept="image/*" multiple onChange={importWallet} />
+            </label>
+            <label className="upload">Add a rule from a bank app or email screenshot
+              <input type="file" accept="image/*" onChange={uploadRule} />
+            </label>
+            <p>{ruleMsg || `${state.rules} reward rules on file, all from official sources. No rule, no number.`}</p>
+            {askCard && <div className="actions">{askCard.options.map((o) => <button key={o} onClick={() => sendRule(askCard.file, o)}>{o}</button>)}</div>}
+            {state.walletQuestions.map(q => <div className="question" key={q.id}>
+              <strong>Which card is this?</strong>
+              <p>I see: {q.seen}</p>
+              <div className="choices">
+                {q.options.map(o => <button key={o} className="ghost" onClick={() => answer(q.id, o)}>{o}</button>)}
+                <button className="ghost" onClick={() => answer(q.id, "other")}>Another credit card</button>
+                <button className="ghost" onClick={() => answer(q.id, "skip")}>Not a credit card</button>
+              </div>
+            </div>)}
+            <p>{importing || (state.walletImported ? "Imported from your screenshot. Only card names are kept." : "Showing demo cards. Upload a screenshot of Apple Wallet; only card names are read, never numbers.")}</p>
+          </section>
+          <section>
+            <h2>Which card?</h2>
+            <form className="ask" onSubmit={ask}>
+              <input value={merchant} onChange={e => setMerchant(e.target.value)} placeholder="Where are you shopping?" aria-label="Merchant" />
+              <button type="submit">Ask</button>
+            </form>
+            {rec && <div className="rec" aria-live="polite">
+              <strong>{rec.card ? `${rec.card} · ${rec.pct}%` : "No verified rule"}</strong>
+              <p>Why: {rec.reason}.</p>
+              <ul className="evidence">{rec.evidence.map((e, i) => <li key={i}>{e}</li>)}</ul>
+              <p>{rec.source === "learned" ? "✓ From your statement" : "? Best guess"}: codes as “{rec.category.replace("_", " ")}”.{rec.runnerUp && ` Next best: ${rec.runnerUp.card} (${rec.runnerUp.pct}%).`}</p>
+            </div>}
+            {state.merchantFacts.length > 0 && <details><summary>What I know, with evidence ({state.merchantFacts.length})</summary>
+              <ul className="evidence">{state.merchantFacts.map(f => <li key={f.merchant}><strong>{f.merchant}</strong> = {f.category.replace("_", " ")}{f.approvedBy && " · approved by you"}<br />{f.evidence}</li>)}</ul>
+            </details>}
+          </section>
+          {state.ruleProposals.length > 0 && <section className="approval" aria-live="polite">
+            <h2>New rules to confirm · {state.ruleProposals.length}</h2>
+            <p>Read from what you sent me. Nothing is saved until you approve.</p>
+            {state.ruleProposals.map((r, i) => <div className="proposal" key={i}>
+              <strong>{r.card}: {r.pct}% on {r.label}</strong>
+              {r.end && <p>{r.start} to {r.end}</p>}
+              <p><em>Quote:</em> “{r.quote}”</p>
+              <p><em>Source:</em> {r.source}</p>
+            </div>)}
+            <div className="row">
+              <button className="ghost" onClick={() => decideRules(false)}>Discard</button>
+              <button onClick={() => decideRules(true)}>Save rules</button>
+            </div>
+          </section>}
+          {state.proposals.length > 0 && <section className="approval" aria-live="polite">
+            <h2>Proposed updates · {state.proposals.length}</h2>
+            <p>The statement disagrees with what I believed. Nothing changes until you approve.</p>
+            {state.proposals.map(p => <div className="proposal" key={p.id}>
+              <strong>{p.display}</strong>
+              <p>Posts as “{p.toCategory.replace("_", " ")}”, not “{p.fromCategory.replace("_", " ")}”.</p>
+              <p><em>Evidence:</em> {p.evidence}</p>
+              <p><em>Advice:</em> {p.oldAdvice} → <strong>{p.newAdvice}</strong></p>
+              <div className="row">
+                <button className="ghost" onClick={() => decideProposal(p.id, false)}>Reject</button>
+                <button onClick={() => decideProposal(p.id, true)}>Approve update</button>
+              </div>
+            </div>)}
+          </section>}
+          {state.audits.length > 0 && <section>
+            <h2>Cash back audit · {state.audits[0].month}</h2>
+            <div className="row"><span>I predicted</span><strong>${state.audits[0].predictedUsd.toFixed(2)}</strong></div>
+            <div className="row"><span>Bank credited</span><strong>${state.audits[0].creditedUsd.toFixed(2)}</strong></div>
+            <div className="row"><span>Gap</span><strong>${state.audits[0].gapUsd.toFixed(2)}</strong></div>
+            <ul className="evidence">{state.audits[0].lines.map((l, i) => <li key={i}><strong>${l.gapUsd.toFixed(2)} {l.merchant}</strong>: {l.cause}<br />{l.evidence}</li>)}</ul>
+            {state.audits.length > 1 && <p>Gap by audit, oldest first: {[...state.audits].reverse().map(a => `$${a.gapUsd.toFixed(2)}`).join(" → ")}</p>}
+          </section>}
+          <details className="more"><summary>Limits, agent activity, lessons, messages</summary>
           <section>
             <h2>Spending limits</h2>
             <div className="row"><span>Per payment</span><strong>${state.limits.maxPerPaymentUsd}</strong></div>
@@ -193,6 +328,7 @@ export default function Home() {
               <strong>{m.channel}{m.mocked && " · mock"}</strong> {m.direction === "in" ? "← " : "→ "}{m.text.slice(0, 140)}
             </p>)}
           </section>}
+          </details>
         </aside>
       </div>
     </main>

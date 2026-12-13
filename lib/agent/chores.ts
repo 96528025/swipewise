@@ -19,7 +19,34 @@ export type Chore = {
   template?: boolean;
 };
 
+// The fake card portal served by this app at /bank. A Notte cloud browser needs a public URL,
+// so set BANK_URL to your tunnel (e.g. https://xxxx.trycloudflare.com).
+const BANK = (process.env.BANK_URL || process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+
 export const chores: Chore[] = [
+  {
+    id: "reconcile-rewards",
+    title: "Daily cash back check: predicted vs credited on newly posted purchases (CardHub demo)",
+    loginUrl: `${BANK}/bank`,
+    startUrl: `${BANK}/bank/activity`,
+    task: [
+      "You are my cash back agent. Your only goal is that I earn the most cash back I am entitled to.",
+      "1. Read EVERY posted transaction in the activity table and call record_posted_transactions once with all rows",
+      "   (date, merchant exactly as shown, card, amount, posted category, rewards percent).",
+      "   Only use the Posted activity table. Ignore the Pending section: pending purchases have no rewards yet.",
+      "   The tool only examines rows that posted since my last check. If newTransactionsChecked is 0, nothing new posted: finish with success=true and say so.",
+      "2. The tool returns two different things. Treat them differently:",
+      "   - categoryMismatches: the bank codes that merchant differently than I guessed. That is not an error. Do NOT file anything. The tool sends each one to me as a proposed update with the statement row as evidence; you just list them.",
+      "   - underpaid: the bank posted a category that earns a bonus on that card but credited a lower rate. That is cash back I am owed.",
+      "3. For the underpaid purchase with the largest claimUsd (at most one per run): open its 'Report a rewards problem' link,",
+      "   choose the reason 'Bonus category rate not applied', enter claimUsd in the claim field, and explain in one or two sentences which rate should have applied and why (use the tool's `why`).",
+      "   Then call request_approval (action 'claim missing cash back', payee = the merchant exactly as shown on the page, amountUsd = claimUsd) and only then click 'Submit claim'. Report the case number.",
+      "   If nothing is underpaid, file nothing and finish with success=true.",
+      "If you see a sign-in form instead of the activity table, stop and tell me to reconnect the site. Never guess credentials.",
+      "Finish summary: start with the audit of the new transactions (cash back I predicted vs what was credited, and what explains the gap), then the proposed updates waiting for my approval (with the evidence), the amount claimed and the case number. Every statement you make must cite the row or rule it rests on.",
+    ].join("\n"),
+    successCheck: "Does the page either confirm that a rewards claim was filed with a case number, or show the posted activity table of the card portal?",
+  },
   {
     id: "pay-electric-bill",
     title: "Pay the electric bill (ParaBank demo)",

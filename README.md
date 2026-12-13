@@ -1,195 +1,135 @@
-# Personal Agents Hackathon boilerplate
+# Swipewise
 
-A personal agent that does a real chore in a real browser, asks you before it spends money, and gets better each run.
+**A cash back agent that shows its sources.** Ask it which card to use before you pay. When the purchase posts, it compares the cash back it predicted with what your bank credited, explains every dollar of the gap, and asks you before it changes anything it believes.
 
-- **Notte** runs the browser: one profile per user, a desktop browser you can control from a laptop or phone, and agent sessions that reuse your login.
-- **smol machines** isolates the agent in a microVM. Your API keys never enter it.
-- **traceroot** traces every LLM call and browser action. The agent reads its own trace after each run and writes lessons for the next one.
-- **Photon** lets you message the agent and approve payments over iMessage, WhatsApp, Telegram or SMS.
-- **Primitive** gives the agent its own email inbox.
-- **OpenAI** by default. Any provider plugs in with one env var.
+Built solo for the Personal Agents Hackathon (Dec 13, 2026) on the [nottelabs/hackathon-boilerplate](https://github.com/nottelabs/hackathon-boilerplate). The original boilerplate docs are in [BOILERPLATE.md](BOILERPLATE.md).
 
-The example chore pays a $42.50 electricity bill on [ParaBank](https://parabank.parasoft.com), a public demo bank built for test automation. The money is fake. **Never point this at a real account or a real card.**
+> The bank in this demo is fake. CardHub (`/bank`) is a demo card portal served by this app, with made-up transactions. No real bank account, card number or money is involved. The reward rules are real: they are read from the issuers' public pages.
 
-## Quickstart (10 minutes)
+## The problem
 
-Needs Node 22+ (24 recommended). `npm run test:live` also needs Google Chrome installed locally (or `CHROME_PATH`).
+I hold several cash back cards. Each quarter, different cards pay 5% on different categories. Standing at the register at Trader Joe's, I do not remember which card is best this quarter, and looking it up card by card is tedious. I want to ask, get an answer I can check, and know afterwards whether the answer was right.
+
+The goal is one thing only: **maximize cash back**, like getting a few percent off every purchase. Optimizing transferable travel points is a personal preference and out of scope.
+
+## Three principles
+
+1. **Evidence-based.** The agent never states a reward rate from the model's memory. A rate exists only if it was read from the issuer's own page, an official email you forwarded, or a screenshot you took in your bank app. Each rule keeps the exact sentence it came from, the source and the date. A rule whose quote cannot be found word for word in the source text is dropped. A card with no sourced rule gets no number: the agent says so instead of guessing.
+2. **The human is always the last step.** New rules, corrections to what the agent believes about a merchant, and anything it submits to the bank all wait for your approval, in the app or by replying "yes" over iMessage. A correction that does not change which card it would recommend is recorded with its evidence without interrupting you.
+3. **It learns from the statement, not from itself.** Every day it checks newly posted purchases and compares predicted cash back with credited cash back, so a wrong belief is caught days after the purchase and not at the end of the month. Each gap is attributed to one of two causes, with the statement row as evidence: "my belief was wrong" (it proposes a correction) or "the bank credited less than its own rate" (it prepares a claim).
+
+Everything the agent believes is written to `.data/memory.md` in plain language, so you can read what it knows and why.
+
+## What it does
+
+| Step | What happens | Source of truth |
+| --- | --- | --- |
+| Wallet import | Upload Apple Wallet screenshots. It reads which card products you hold and asks when a card face only shows the issuer. Only product names are kept. | Your screenshot |
+| Rules lookup | `npm run rules` opens each cash back card's official page in a Notte browser and extracts earn rates with their quotes. You confirm them in the app. | Issuer pages |
+| Rules by email or screenshot | Forward an activation email as text over iMessage, or upload a bank app screenshot. It shows what it understood with the quote and waits for "yes". | Official email / your bank app |
+| Which card? | Ask in the app or by iMessage, in any language. The answer gives the card, the rate, the dates it applies, and the evidence for both the rate and the merchant's category. | Sourced rules + your statements |
+| Daily check | A purchase made today posts a day or two later, and only then shows the cash back credited. The agent logs in to the bank in a Notte browser, reads posted transactions, and examines only the ones that are new since its last check: predicted cash back vs credited. | Your statement |
+| Corrections | When a merchant posts under a different category than it believed (a bakery is not a restaurant), it proposes an update with the statement row and waits for approval. | Your statement |
+| Missing cash back claim | When the bank posts a category that earns a bonus but credits a lower rate, it fills in a claim quoting the issuer's rule and stops at "Submit claim" until you approve. | Issuer rule + statement |
+
+## The stack
+
+| Tool | Use |
+| --- | --- |
+| Notte | Cloud browser: reads issuer pages for rules, and logs in to the bank with a saved profile to read the statement and file the claim |
+| smol machines | `./smol/run.sh reconcile-rewards` runs the agent in a microVM; API keys stay on the host |
+| traceroot | Every run is one trace; the agent reads it back to write lessons |
+| Photon | iMessage in and out: ask which card to use, receive the audit, approve updates with "yes" |
+| Claude Sonnet 5.5 | Drives the agent loop and extracts rules from official text |
+
+Primitive (email) is in the boilerplate but runs in mock mode here.
+
+## Run it
 
 ```bash
-git clone https://github.com/nottelabs/hackathon-boilerplate && cd hackathon-boilerplate
 npm install
-cp .env.example .env        # set NOTTE_API_KEY and OPENAI_API_KEY
-npm run doctor              # checks keys; shows which sponsors are live vs mocked
-npm run dev                 # http://localhost:3000 (works on your phone on the same Wi-Fi)
+cp .env.example .env     # NOTTE_API_KEY and an LLM key; set BANK_URL to a public URL of this app
+npm run dev              # http://localhost:3000, demo bank at /bank (demo / demo)
+npm run rules            # read reward rules from the issuers' pages, then confirm them in the app
+npm run connect:demo     # sign in to the demo bank and save the session to a Notte profile
+npm run chore -- reconcile-rewards   # check newly posted purchases once
+npm run daily            # same, now and every 24 hours
+npm run eval:cards       # best-card picks before vs after learning
+./smol/run.sh reconcile-rewards      # same, inside a microVM
 ```
 
-In the app:
+A Notte cloud browser cannot reach `localhost`, so expose the app with a tunnel and set `BANK_URL` to it.
 
-1. Select **Open browser**. Click inside the live view to take control. On ParaBank, choose **Register** and create a demo user with fictional data.
-2. Once you see your accounts, select **Save login**. This closes the browser and saves your session to your Notte profile.
-3. Select **Run chore**. Watch the agent fill out the bill payment form. Review the amount and payee, then choose **Approve** or **Deny**.
-4. Review **Activity** and **What it learned**. Select **Run again** to reuse the login, or **Reconnect** to sign in again.
+## Results
 
-### Browser size and controls
+Measured on Dec 13, 2026 with `claude-sonnet-5-5`. Rules were read from the live issuer pages; the bank is the CardHub demo portal, reached through a Notte cloud browser.
 
-Login and agent runs both use **1280 × 800** so ParaBank shows its full desktop layout. The live view scales to fit your window. On a laptop, activity and approvals sit alongside it. On a phone, scroll below the view for controls. For easier typing, choose **Open full screen**, rotate to landscape, then return to the app to save your login.
+**Rules.** The lookup read 6 issuer pages and kept 18 rules for 5 cash back cards, each with its quote. 0 were dropped by the quote check. I removed 6 that only apply at named merchants or through an issuer's travel portal. Example: Discover it, 5% on restaurants, 2026-10-01 to 2026-12-31, from "Earn 5% Cashback Bonus at Restaurants, Entertainment and Utilities, now to December 31, 2026, on up to $1,500 in purchases when you activate."
 
-To change the remote browser size, set both `NOTTE_VIEWPORT_WIDTH` and `NOTTE_VIEWPORT_HEIGHT` in `.env`, restart the app and start a new session. The viewer reads the same dimensions automatically. Resizing the local window only changes the display scale.
+**First check of the statement (10 posted purchases).**
 
-### Terminal workflow
-
-```bash
-npm run connect -- pay-electric-bill   # prints a live-view URL; log in from any device, press Enter
-npm run chore -- pay-electric-bill     # approve with y/N in the terminal, or in the web app
-npm run eval -- pay-electric-bill 3    # 3 runs in a row: success, steps, time, lessons used
-                                       # (each paid run counts toward MAX_DAILY_USD; raise it for long evals)
-./smol/run.sh pay-electric-bill        # same chore inside a smol microVM (see smol/README.md)
-```
-
-## How it works
-
-```mermaid
-flowchart LR
-  you([You, on your phone]) -- "web app / Photon / email" --> app
-  subgraph app [This app: Next.js + CLI]
-    ui[Responsive web UI] --> runner[Agent loop<br/>AI SDK + tools]
-    runner --> trust{Trust gate<br/>limits + approval}
-    runner --> learn[Lessons from<br/>last trace]
-    store[(.data/db.json)]
-  end
-  subgraph smol [smol machine, optional]
-    runner
-  end
-  runner -- "observe / fill / click / act" --> notte[Notte cloud browser<br/>user's profile]
-  ui -- "embedded live view" --> notte
-  notte --> site[Target site<br/>ParaBank demo]
-  runner -. spans .-> tr[traceroot]
-  tr -. trace .-> learn
-  trust -- "approve?" --> photon[Photon] & prim[Primitive]
-```
-
-One run, step by step:
-
-1. `ensureProfile()` creates **one Notte profile per user** and stores its id (names aren't unique). It saves a session config on the profile: the 1280×800 desktop viewport and, optionally, a sticky proxy country/city.
-2. **Login bootstrap**: a session with `profile: { persist: true }` and a 15-minute idle timeout, shown in an iframe at `viewer_url + &mode=embed-minimal&interactive=1` with `aspect-ratio: 1280/800`. Stopping it saves cookies and localStorage to the profile.
-3. **Agent run**: a new session on the same profile with `persist: false`, so runs never overwrite your login. The LLM drives it through Notte's page API: `observe`, `scrape`, `execute` (goto, fill, click, select) and `act` (plain-English steps).
-4. **Trust gate.** Before a click, the gate reads the button's label. *Pay, send, submit, confirm, cancel, dispute* and similar need an approved, unused approval: one approval allows one click. Targets it can't identify are refused. To get approval the agent calls `request_approval`, which:
-   - checks the payee and amount are really on the page (text + form values),
-   - applies hard limits (per payment, per day, payee allowlist). Over-limit requests are denied without asking anyone,
-   - then waits for you on the web app, Photon, email or the terminal.
-5. **Verify.** The run only counts as a success if Notte's `check` agrees the final page confirms it, not just because the model says so.
-6. **Learn.** The model reads the run's trace (from traceroot if configured, else the local step log) and writes up to 3 short lessons. The next run gets them in its prompt.
-7. The session is always stopped in a `finally`.
-
-## Project layout
-
-```
-app/page.tsx            responsive UI: connect, live view, run, approve, lessons, messages
-app/api/...             connect, runs, approvals, state, photon + primitive webhooks
-lib/notte.ts            profiles, login + agent sessions, embed URL      <- start here
-lib/agent/chores.ts     the chores (add yours)
-lib/agent/tools.ts      the agent's tools + trust gate
-lib/agent/run.ts        one run: session -> LLM loop -> verify -> stop -> learn
-lib/agent/learn.ts      read the trace, write lessons
-lib/trust/              spend limits, approvals
-lib/adapters/           photon.ts, primitive.ts, notify.ts, webhook signatures
-lib/tracing.ts          traceroot
-lib/llm.ts              pluggable model
-scripts/                chore, connect, eval, doctor, e2e-notte (live test)
-smol/                   run.sh + README for the microVM
-```
-
-## Add your own chore
-
-Add an entry to [`lib/agent/chores.ts`](lib/agent/chores.ts): `loginUrl`, `startUrl`, the `task` in plain English, the expected `payment` (payee + amount), and a yes/no `successCheck`. `cancel-membership` and `dispute-charge` are there as templates: point them at a test site you control.
-
-For the bench's own sandbox sites (pay-rent, cancel subscriptions, dispute charges), see [personal-agent-bench](https://github.com/traceroot-ai/personal-agent-bench). Its world only runs in Docker. To reach it from a Notte cloud browser, expose it with the hosted-world proxy in [traceroot-harbor's bayline-pay-rent example](https://github.com/traceroot-ai/traceroot-harbor/tree/main/examples/bayline-pay-rent) and a tunnel. That path is documented upstream; it isn't wired in here.
-
-## Environment
-
-See [`.env.example`](.env.example). Required: `NOTTE_API_KEY`, `OPENAI_API_KEY`.
-
-| Variable | What it does |
+| | Amount |
 | --- | --- |
-| `NOTTE_API_KEY` | [console.notte.cc/apikeys](https://console.notte.cc/apikeys) |
-| `OPENAI_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL`, `LLM_BASE_URL`, `LLM_API_KEY` | Model. Default `openai` / `gpt-5.4-mini`. `LLM_BASE_URL` = any OpenAI-compatible gateway |
-| `MAX_PER_PAYMENT_USD`, `MAX_DAILY_USD`, `ALLOWED_PAYEES`, `APPROVAL_TIMEOUT_SEC` | Hard limits, checked before a human is asked |
-| `APP_TOKEN` | Shared secret for the web app. Set it before you expose the app |
-| `NOTTE_VIEWPORT_*`, `NOTTE_PROXY_COUNTRY`, `NOTTE_PROXY_CITY` | Session viewport, sticky exit location |
-| `TRACEROOT_API_KEY`, `TRACEROOT_HOST_URL`, `TRACEROOT_GIT_REPO`, `TRACEROOT_GIT_REF` | Tracing |
-| `PHOTON_API_KEY`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_SECRET`, `PHOTON_SPACE_ID` | Messaging. Empty = mock |
-| `PRIMITIVE_API_KEY`, `PRIMITIVE_WEBHOOK_SECRET`, `PRIMITIVE_FROM`, `NOTIFY_EMAIL` | Email. Empty = mock |
-| `APP_URL` | Public URL used in messages |
+| Cash back the agent predicted | $25.40 |
+| Cash back the bank credited | $12.06 |
+| Gap | $13.34 |
 
-## Sponsors
+Every dollar of the gap was attributed, with the statement row as evidence:
 
-### Notte · [docs.notte.cc](https://docs.notte.cc)
+| Merchant | Gap | Cause | What the agent did |
+| --- | --- | --- | --- |
+| Costco | $5.68 | Its belief was wrong: posts as wholesale club, not grocery | Proposed an update |
+| Target | $3.46 | Its belief was wrong: posts as discount store, not grocery | Proposed an update |
+| Sheng Kee Bakery | $0.74 | Its belief was wrong: posts as bakery, not restaurant | Proposed an update |
+| Din Tai Fung | $3.46 | Bank credited 1% on a category that earns 5% | Filed a claim quoting Discover's rule |
 
-Everything is in [`lib/notte.ts`](lib/notte.ts) and [`lib/agent/tools.ts`](lib/agent/tools.ts), using [`notte-sdk`](https://www.npmjs.com/package/notte-sdk).
+**After I approved the three updates**, the same statement was checked again: predicted $15.52, credited $12.06, gap $3.46. The only gap left is the one the bank owes. The agent saw the claim was already filed and did not file a second one.
 
-- [Browser profiles](https://docs.notte.cc/features/sessions/browser-profiles): one per user, `persist: true` to log in, `persist: false` to run.
-- [Embed in your app](https://docs.notte.cc/features/sessions/embed-iframe): `mode=embed-minimal&interactive=1`, iframe aspect ratio = session viewport.
-- Profile session config (`PUT /profiles/{id}/session-config`): viewport + sticky proxy location for every session.
-- Page API: `observe`, `scrape`, `execute`, `act` (with `dry_run` so the gate sees the target first), `check`.
-- The agent runs **our** loop over the page API, not `POST /agents/start` (deprecated).
+| Best-card picks on the statement's merchants | Before | After approval |
+| --- | --- | --- |
+| Correct picks | 7 / 10 | 10 / 10 |
+| Cash back earned of the best possible | $15.04 of $16.28 | $16.28 of $16.28 |
 
-### smol machines · [smolmachines.com/docs](https://smolmachines.com/docs)
+Merchants it has never seen on a statement: 3 of 4 correct. The miss is a bakery it still guesses is a restaurant, which is exactly the kind of error the next check catches.
 
-[`smol/run.sh`](smol/run.sh) runs a chore in a microVM with an egress allowlist and `--credential` key injection, so keys never enter the VM. Details in [`smol/README.md`](smol/README.md). MCP: `npx -y smolmachines-mcp`.
+**Daily check.** After moving the demo bank forward two days, two pending purchases posted. The agent read 12 rows, examined only the 2 new ones, and found a $0.58 gap: 85C Bakery Cafe posted as a bakery at 1% where it had predicted 5%. It proposed that update and filed nothing, because that is not a bank error.
 
-### traceroot · [traceroot.ai/docs](https://traceroot.ai/docs)
+**Who approved what.** The three merchant updates and the rules were approved by me in the app. In these scripted runs the claim's approval was granted by the eval script within the spend limits; in an earlier run inside the smol microVM I approved the submit step by hand.
 
-[`lib/tracing.ts`](lib/tracing.ts): `TraceRoot.initialize()` plus AI SDK OpenTelemetry, so each run is one trace. The root `chore.<id>` span holds the model calls (`invoke_agent`, `chat`, `execute_tool`) and a `tool.<name>` span for each Notte call. The Notte session id and profile id are set as trace metadata. [`lib/agent/learn.ts`](lib/agent/learn.ts) fetches the trace back (`GET /api/v1/public/traces/{id}?fields=full`) and turns it into lessons. CLI: `npx -y traceroot-cli@latest traces get <trace_id>`. See also [traceroot + Notte](https://traceroot.ai/docs/integrations/notte) and [personal-agent-bench](https://github.com/traceroot-ai/personal-agent-bench).
+**Messaging.** An iMessage to the agent's Photon number, "我在trader joes tell me which card i should use", was answered with the card, the rate and the evidence. A forwarded activation email for next quarter was tested locally: the agent returned the rule with its quote and its start date, and saved nothing until "yes".
 
-### Photon · [photon.codes](https://photon.codes) · [dashboard](https://app.beta.photon.codes)
+**What did not improve.** The trace-based lessons written after each run did not reduce the number of browser steps.
 
-[`lib/adapters/photon.ts`](lib/adapters/photon.ts) sends updates and approval requests. [`app/api/photon/webhook`](app/api/photon/webhook/route.ts) receives `message.received` (Standard Webhooks signature checked). Text the agent `pay the electric bill`, `status`, or `yes <id>` / `no <id>`. Webhooks need a public URL: tunnel the app and set `APP_TOKEN`.
+## What I added to the boilerplate
 
-### Primitive · [primitive.dev](https://primitive.dev)
+- `lib/cards/cards.ts`: card catalog and sourced rules. Contains no reward rates
+- `lib/cards/extract.ts`: rule extraction from official text, with the quote check
+- `lib/cards/engine.ts`: recommend with evidence, month-end audit, proposals, `memory.md`
+- `scripts/rules.ts`: rules lookup in a Notte browser
+- `app/api/wallet/`, `app/api/rules/`, `app/api/proposals/`: wallet import, rules from screenshots, approvals
+- `lib/bank/`, `app/bank/`: the CardHub demo portal
+- `lib/agent/chores.ts`, `lib/agent/tools.ts`: the `reconcile-rewards` chore and its tools
+- `lib/inbound.ts`: questions, forwarded emails and approvals over Photon
+- `scripts/eval-cards.ts`: the before/after eval
 
-[`lib/adapters/primitive.ts`](lib/adapters/primitive.ts) emails you updates from the agent's own address. [`app/api/primitive/webhook`](app/api/primitive/webhook/route.ts) stores inbound mail (signature checked). The agent reads it with `check_inbox`, for receipts and one-time codes, and a reply of `yes <id>` approves a payment.
+## Caps and activation
 
-### OpenAI
+A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. Swipewise takes both from a screenshot of the issuer's own app, never from an estimate: the benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is. The answer then says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used and the answer says why, with the figure it relied on.
 
-[`lib/llm.ts`](lib/llm.ts) uses the Vercel AI SDK. Defaults to OpenAI; `LLM_PROVIDER=anthropic` or `LLM_BASE_URL=<gateway>` switches provider without code changes.
+Tested with one real screenshot (extraction) and a simulated full cap (recommendation switches to the next best card). The progress figure is only as fresh as the last screenshot; it is not yet advanced automatically from posted transactions.
 
-## How this maps to the judging criteria
+## Limits
 
-| Criterion | Where |
-| --- | --- |
-| **Real chore end to end (30%)** | Pays a bill on a live demo bank: sign in once, then the agent fills the form, gets approval, pays, and the final page is checked. `npm run test:live` proves it against production. |
-| **Improvement and evals (25%)** | After each run the agent reads its trace and writes lessons for the next one. `npm run eval -- <chore> N` prints success, steps, time and lessons used per run. Plug in [personal-agent-bench](https://github.com/traceroot-ai/personal-agent-bench) for a graded score. |
-| **Trust and spending limits (20%)** | Per-payment, daily and payee limits; the page cross-check; one approval per commit click; unknown targets refused; approvals from phone, email or terminal; keys kept out of the VM by smol. |
-| **Stack (15%)** | Notte browser + profile, `./smol/run.sh` microVM, traceroot spans around every run. |
-| **Taste and fun (10%)** | Desktop workspace, live view you can take over, text your agent. Make it yours. |
+- The bank is a demo portal. Connecting real bank accounts is not done.
+- `npm run daily` repeats the check every 24 hours while it keeps running. It is not installed as a system job, and the month-end total of credited cash back is not reconciled separately.
+- The agent cannot verify who sent a forwarded email or where a screenshot came from. It shows the quote and you decide.
+- Spending caps (for example 5% on up to $1,500 per quarter) and activation status are kept in the rule's wording but not calculated.
+- Exclusions inside a category (Chase's grocery category excludes Walmart and Target) are learned from statements, not parsed from the rule.
+- Merchant memory is per merchant, not per issuer. A merchant it has never seen is guessed from its name and labelled as a guess.
+- Points cards are listed but not ranked, because there is no official dollar value per point.
 
-## What's verified
+## Further development
 
-Verified live on Dec 13, 2026, against production APIs:
+The agent's goal is fixed today: maximize cash back. The next step is to let the user set the goal. If I plan to travel in six months, I could tell it to favor cards that are good for flights and hotels, and the same loop (sourced rules, statement audit, human approval) would optimize for that instead.
 
-- **Notte, end to end** (`npm run test:live`): create a profile → login session (persist, 15 min idle, 1280×800) → embed URL loaded on a phone-sized screen → typed into the remote browser by touch → login saved to the profile → agent run on the profile pays the $42.50 bill after approval → both sessions closed → profile deleted and gone.
-- **Web app on a phone-sized screen** (headless Chrome, DPR 3): connect, live view, run, approval card, approve and deny both work.
-- **Evals**: `npm run eval` on a fresh store: 4/4 succeeded, 12–16 s each, lessons grew 0 → 8. An earlier batch showed the daily cap denying the 5th payment of the day.
-- **smol machine**: `./smol/run.sh pay-electric-bill` paid the bill from inside a microVM. The guest only saw a placeholder for `NOTTE_API_KEY`; the approval came from the host.
-- **traceroot wiring**: spans export over OTLP with the expected names (`chore.*`, `tool.*`, `invoke_agent`, `chat`, `execute_tool`), checked against a local collector. **Not run against app.traceroot.ai** (no key).
-- **LLM**: runs used `openai/gpt-5.4-mini` through OpenRouter (`LLM_BASE_URL`). The direct OpenAI path is the AI SDK default, but we didn't run it live because our key had no credits.
-
-Written from docs, **not run live**: **Photon** and **Primitive**, which are mocked without keys. Their webhook signature checks are unit tested.
-
-## Known limitations
-
-- **IndexedDB isn't saved in profiles.** We checked on Dec 13, 2026: a profile restored cookies and localStorage, but an IndexedDB record written in the same session came back empty. Notte's [profile docs](https://docs.notte.cc/features/sessions/browser-profiles) say the same. Apps that keep auth in IndexedDB (redux-persist/localforage, some Firebase setups) will look logged out on the next run. Workarounds:
-  - pick targets that keep their session in cookies, like ParaBank, or
-  - log in at the start of each run with stored credentials (a [Notte vault](https://docs.notte.cc)), or
-  - over CDP (`cdp_url`), read the IndexedDB stores before stopping the login session, then write them back on the next session's first page load.
-- **Live view on high-density screens.** The [viewer](app/Viewer.tsx) fills the panel in CSS pixels. Multiplying the iframe width by the display scale crops both the loading screen and the live page. For phone input, use **Open full screen** in landscape. Touch takeover was tested in headless Chromium, not on a physical iPhone.
-- `observe` can miss bare `<input>`s that have no label or id (ParaBank's Bill Pay form). The agent also scans form fields in the DOM and targets them by CSS selector.
-- The store is a JSON file, and the app has no user accounts (`APP_TOKEN` is a shared secret). Fine for a demo; swap both before anything real.
-
-## Tests
-
-```bash
-npm test            # unit: spend limits, approvals (single use, expiry, daily cap), page cross-check, webhook signatures, embed URL
-npm run test:live   # live e2e against Notte production (needs NOTTE_API_KEY + an LLM key; ~3 min; cleans up)
-npm run typecheck
-```
+![built with traceroot](https://img.shields.io/badge/built%20with-traceroot-14b8a6)

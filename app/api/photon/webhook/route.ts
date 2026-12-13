@@ -6,10 +6,18 @@ import { handleInboundText } from "@/lib/inbound";
 
 export const runtime = "nodejs";
 
+// Photon can deliver the same event more than once; webhook-id is stable across retries.
+const seen = new Set<string>();
+
 export async function POST(req: Request) {
   const raw = await req.text();
   if (!config.photon.mock && !verifyStandardWebhook(config.photon.webhookSecret, req.headers, raw))
     return new Response("bad signature", { status: 401 });
+  const eventId = req.headers.get("webhook-id");
+  if (eventId) {
+    if (seen.has(eventId)) return Response.json({ ok: true, duplicate: true });
+    seen.add(eventId);
+  }
   const text = recordPhotonInbound(JSON.parse(raw) as PhotonEvent);
   if (text) await sendPhoton(await handleInboundText(text, "photon"));
   return Response.json({ ok: true });

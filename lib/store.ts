@@ -35,6 +35,32 @@ export type Approval = {
   decidedAt?: string;
   used?: boolean;
 };
+/** What the bank actually posted for a merchant, learned from statements. */
+export type MerchantFact = { merchant: string; category: import("./cards/cards").Category; at: string; fromRunId?: string; /** The statement row this fact rests on. */ evidence?: string; approvedBy?: string; /** Category differed from the guess but the advice did not change, so no approval was requested. */ autoRecorded?: boolean };
+export type Audit = {
+  month: string;
+  runId?: string;
+  at: string;
+  predictedUsd: number;
+  creditedUsd: number;
+  gapUsd: number;
+  lines: { merchant: string; gapUsd: number; cause: "my belief was wrong" | "bank credited less than its own rate"; evidence: string }[];
+};
+/** A correction the agent wants to make to what it believes. Nothing changes until a human approves it. */
+export type Proposal = {
+  id: string;
+  merchant: string;
+  display: string;
+  fromCategory: import("./cards/cards").Category;
+  toCategory: import("./cards/cards").Category;
+  evidence: string;
+  oldAdvice: string;
+  newAdvice: string;
+  status: "pending" | "approved" | "rejected";
+  decidedBy?: string;
+  runId?: string;
+  at: string;
+};
 export type Lesson = { choreId: string; text: string; fromRunId: string; at: string };
 /** Every message in or out of Photon / Primitive (or their mocks), so the UI can show the conversation. */
 export type Message = { id: string; channel: "photon" | "email" | "console"; direction: "in" | "out"; text: string; from?: string; at: string; mocked?: boolean };
@@ -45,6 +71,20 @@ type DB = {
   approvals: Approval[];
   lessons: Lesson[];
   messages: Message[];
+  merchantFacts?: MerchantFact[];
+  proposals?: Proposal[];
+  /** Posted transactions already checked, so a daily run only looks at what is new. */
+  seenTx?: string[];
+  /** Month-end check: cash back the agent predicted vs what the bank credited, with every dollar of the gap explained. */
+  audits?: Audit[];
+  /** Cards the user holds, imported from a wallet screenshot. Empty = use the whole catalog. */
+  wallet?: import("./cards/cards").Card[];
+  /** Every reward rate the agent may use, each with its source and exact quote. See lib/cards/cards.ts. */
+  rules?: import("./cards/cards").SourcedRule[];
+  /** Rules extracted from an email the user forwarded, waiting for the user's yes. */
+  ruleProposals?: import("./cards/cards").SourcedRule[];
+  /** Cards seen in a screenshot that the agent could not identify for sure and needs the user to confirm. */
+  walletQuestions?: { id: string; seen: string; options: string[] }[];
   /** Where to send Photon updates. Captured from the first inbound message. */
   photonSpace?: { spaceId: string; senderId?: string };
 };

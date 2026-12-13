@@ -9,6 +9,7 @@ import { buildTools, type ToolCtx } from "./tools";
 import { learnFromRun, lessonsFor } from "./learn";
 import { notify } from "../adapters/notify";
 import { config } from "../config";
+import { pendingProposals, proposalText } from "../cards/engine";
 
 const SYSTEM = `You are a careful personal agent that does chores in a real browser on the user's behalf.
 - Start with observe. Only use targets exactly as listed by the latest observe (element ids or formFields selectors). Never invent selectors.
@@ -71,6 +72,12 @@ export async function runChore(choreId: string, opts: RunOptions = {}): Promise<
 
   const done = read().runs.find((r) => r.id === run.id)!;
   await notify(`${done.status === "succeeded" ? "Done" : "Failed"}: ${chore.title}. ${done.summary ?? done.error ?? ""}`);
+  const audit = (read().audits ?? []).findLast((a) => a.runId === done.id);
+  if (audit)
+    await notify(`Cash back check (${audit.lines.length ? "found differences" : "all as predicted"}) for newly posted purchases: I predicted $${audit.predictedUsd.toFixed(2)}, your bank credited $${audit.creditedUsd.toFixed(2)}. Gap $${audit.gapUsd.toFixed(2)}.${audit.lines.map((l) => `\n- $${l.gapUsd.toFixed(2)} ${l.merchant}: ${l.cause}`).join("")}`);
+  const props = pendingProposals().filter((p) => p.runId === done.id);
+  if (props.length)
+    await notify(`I found ${props.length} thing${props.length > 1 ? "s" : ""} on your statement that differ from what I believed. I have NOT changed anything yet.\n${props.map((p, i) => `${i + 1}. ${proposalText(p)}`).join("\n")}\nReply "yes" to approve all, "no" to reject, or open ${config.appUrl}`);
   await learnFromRun(done).catch((e) => console.error("[learn]", e instanceof Error ? e.message : e));
   await flushTraces();
   return read().runs.find((r) => r.id === run.id)!;

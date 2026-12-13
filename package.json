@@ -17,7 +17,12 @@
     "typecheck": "tsc --noEmit",
     "connect": "tsx --env-file-if-exists=.env scripts/connect.ts",
     "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
-    "smol": "./smol/run.sh"
+    "smol": "./smol/run.sh",
+    "eval:cards": "tsx --env-file-if-exists=.env scripts/eval-cards.ts",
+    "connect:demo": "tsx --env-file-if-exists=.env scripts/connect-demo.ts",
+    "reset:learning": "tsx --env-file-if-exists=.env scripts/reset-learning.ts",
+    "rules": "tsx --env-file-if-exists=.env scripts/rules.ts",
+    "daily": "tsx --env-file-if-exists=.env scripts/daily.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

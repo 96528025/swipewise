@@ -11,6 +11,7 @@ import { update, now } from "../store";
 import { isSensitiveLabel, pageMismatch } from "../trust/policy";
 import { consumeApproval, requestApproval } from "../trust/approvals";
 import { latestInboundEmails } from "../adapters/primitive";
+import { reconcile, recommend } from "../cards/engine";
 
 type Element = { id: string; type: string; label: string };
 export type ToolCtx = {
@@ -217,6 +218,39 @@ export function buildTools(ctx: ToolCtx) {
         });
         return { approved: a.status === "approved", status: a.status, reason: a.decidedBy };
       }),
+    }),
+
+    record_posted_transactions: tool({
+      description:
+        "Save the posted transactions you read from the bank. Returns (1) categoryMismatches: merchants the bank codes differently than I expected, with a better card for next time. These are NOT bank errors. When one changes which card I would recommend, it is sent to the human as a proposed update and my notes only change if they approve. When the best card is the same either way, it is recorded with its evidence without asking. (2) underpaid: purchases where the bank credited less than the card's own rate for the category it posted. These are owed cash back and can be claimed.",
+      inputSchema: z.object({
+        transactions: z.array(z.object({
+          date: z.string().describe("Transaction date as shown, YYYY-MM-DD"),
+          merchant: z.string().describe("Merchant exactly as shown on the statement"),
+          card: z.string(),
+          amountUsd: z.number(),
+          postedCategory: z.string(),
+          rewardPct: z.number().describe("Rewards rate shown, e.g. 1 for 1%"),
+        })).min(1),
+      }),
+      execute: step(ctx, "record_posted_transactions", async (input: { transactions: Parameters<typeof reconcile>[0] }) => {
+        const r = reconcile(input.transactions, ctx.runId);
+        return {
+          newTransactionsChecked: r.checked,
+          alreadyCheckedOnEarlierDays: r.alreadyChecked,
+          matchedExpectation: r.matched,
+          auditOfNewTransactions: { month: r.audit.month, cashBackIPredictedUsd: r.audit.predictedUsd, cashBackCreditedUsd: r.audit.creditedUsd, gapUsd: r.audit.gapUsd, gapExplained: r.audit.lines.map((l) => `$${l.gapUsd.toFixed(2)} ${l.merchant}: ${l.cause}`) },
+          categoryMismatches: r.findings.map((f) => f.text),
+          note: r.findings.length ? "Each mismatch was sent to the human as a proposed update with its statement row as evidence. Nothing is changed until they approve." : undefined,
+          underpaid: r.shortfalls.map((s) => ({ merchant: s.merchant, card: s.card, purchaseUsd: s.amountUsd, creditedPct: s.creditedPct, owedPct: s.owedPct, claimUsd: s.missingUsd, why: s.why })),
+        };
+      }),
+    }),
+
+    which_card: tool({
+      description: "Which of my cards earns the most at a merchant, using what past statements taught us.",
+      inputSchema: z.object({ merchant: z.string() }),
+      execute: step(ctx, "which_card", async ({ merchant }: { merchant: string }) => recommend(merchant)),
     }),
 
     check_inbox: tool({
