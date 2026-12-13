@@ -169,7 +169,25 @@ export default function Home() {
         <div className="brand"><span className="mark" aria-hidden="true" /> Swipewise · the card agent that reads your statement</div>
         <span className="muted">Powered by <strong>Notte</strong></span>
       </header>
-      <div className="workspace">
+      <section className="hero" aria-label="The problem">
+        <div className="shop" aria-hidden="true">
+          <div className="sign">TRADER JOE&rsquo;S</div>
+          <div className="awning" />
+          <div className="front"><span className="window" /><span className="door" /><span className="window" /></div>
+        </div>
+        <div className="qmark" aria-hidden="true">?</div>
+        <div className="fan" aria-hidden="true">
+          {state.wallet.slice(0, 8).map((c, i, all) => <div className="pcard" key={c.name} style={{ transform: `rotate(${(i - (all.length - 1) / 2) * 5}deg) translateY(${Math.abs(i - (all.length - 1) / 2) ** 2 * 3}px)`, background: ["#9994fa", "#f47868", "#ffca5f", "#77c779", "#6fb7f0", "#f3a6d0", "#c9c9d2", "#191921"][i % 8], color: i % 8 === 7 ? "white" : undefined }}>
+            <i /><b>{c.name}</b>
+          </div>)}
+        </div>
+        <div className="pitch">
+          <h1>I&rsquo;m at Trader Joe&rsquo;s. I have {state.wallet.length} cards. Which one do I use?</h1>
+          <p>Swipewise answers with the issuer&rsquo;s own words as evidence, checks the answer against your statement, and asks you before it changes what it believes.</p>
+          <button onClick={() => { setMerchant("Trader Joe's"); document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" }); }}>Ask Swipewise <span>↓</span></button>
+        </div>
+      </section>
+      <div className="workspace" id="workspace">
         <section className="browser" aria-label="Browser">
           <div className="bar">
             <span className="title"><span className="host">{chore && new URL(chore.loginUrl).hostname}</span></span>
