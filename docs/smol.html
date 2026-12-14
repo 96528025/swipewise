@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#f6f1e7;font-family:system-ui,-apple-system,sans-serif;color:#111;display:flex;gap:44px;align-items:center;padding:54px 60px}
+.l{width:470px;flex:none}.k{font:700 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:22px}
+.n{display:inline-block;font:800 54px/1 system-ui;padding:14px 22px;border:4px solid #111;border-radius:14px;box-shadow:7px 7px 0 #111;margin-bottom:30px;background:#ffe27a}
+.t{font:700 34px/1.2 system-ui;margin-bottom:22px}ul{margin:0;padding-left:26px;font:500 25px/1.42 system-ui}li{margin-bottom:12px}
+.stat{margin-top:28px;font:800 28px/1.25 system-ui;padding:14px 18px;background:#111;color:#fff;border-radius:12px;display:inline-block}
+.f{flex:1;border:4px solid #111;border-radius:16px;box-shadow:9px 9px 0 #111;background:#15171c;overflow:hidden}
+.bar{background:#2a2d35;padding:14px 18px;display:flex;gap:9px;align-items:center;font:600 17px/1 ui-monospace,Menlo,monospace;color:#9aa0ad}
+.bar i{width:14px;height:14px;border-radius:50%;display:inline-block}
+pre{margin:0;padding:30px 32px 36px;font:500 21.5px/1.62 ui-monospace,Menlo,monospace;color:#d7dae0;white-space:pre-wrap}
+.c{color:#8ab4ff}.g{color:#7ee08a;font-weight:700}.r{color:#ff7b72;font-weight:700}.y{color:#ffd866;font-weight:700}.d{color:#7d8492}
+</style>
+<div class="l"><div class="k">Sponsor usage · real terminal output</div><div class="n">smol machines</div>
+<div class="t">The agent runs in a microVM</div><ul><li>Runs locally with <b>smolvm</b>, so there is no cloud console to show</li><li>The VM only sees a placeholder for each API key</li><li>Only allowlisted hosts are reachable</li></ul><div class="stat">./smol/run.sh reconcile-rewards<br>runs the whole chore in here</div></div>
+<div class="f"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>&nbsp; smolvm 1.41.1 · on my laptop</div>
+<pre><span class="c">$ smolvm machine run --image node:24-alpine \
+    --allow-host api.notte.cc \
+    --credential "NOTTE=NOTTE_API_KEY@api.notte.cc" -- sh -c '...'</span>
+
+<span class="d">Starting ephemeral machine (vm-3650f431)...
+Pulling image node:24-alpine... done.</span>
+
+inside the VM, NOTTE_API_KEY =
+  <span class="y">SMOL_PLACEHOLDER_NOTTE_58C6D7AEB5F3AA67F0B489B1A5BB5175</span>
+node v24.24.0
+
+https://api.notte.cc/health  -> <span class="g">reachable, HTTP 200</span>
+https://example.com          -> <span class="r">BLOCKED</span>
+https://api.github.com       -> <span class="r">BLOCKED</span>
+
+<span class="d"># The real key never enters the VM. smolvm swaps it in only
+# on HTTPS requests to api.notte.cc.</span></pre></div>
