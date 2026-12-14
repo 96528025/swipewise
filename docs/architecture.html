@@ -1,62 +1,29 @@
 <!doctype html><meta charset="utf-8"><style>
-*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#fafaf7;font-family:system-ui,sans-serif;color:#191921;padding:34px 44px;overflow:hidden}
-h1{font-size:40px;letter-spacing:-.04em;margin:0}
-.sub{font-size:20px;color:#53545f;margin:4px 0 20px}
-.grid{display:grid;grid-template-columns:300px 64px 400px 64px 470px 64px 1fr;align-items:stretch;height:650px}
-.col{display:grid;gap:16px;align-content:stretch}
-.box{border:3px solid #191921;border-radius:10px;background:#fff;box-shadow:6px 6px #191921;padding:16px 18px}
-.box h2{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
-.box p,.box li{font-size:18.5px;line-height:1.32;color:#3b3c46;margin:0}
-.box ul{margin:6px 0 0;padding-left:18px}.box li{margin-bottom:3px}
-.sp{display:inline-block;font:800 13px/1 ui-monospace,monospace;letter-spacing:.12em;border:2.5px solid #191921;border-radius:5px;padding:5px 8px;margin-bottom:8px}
-.photon{background:#ecebff}.photon .sp{background:#9994fa}
-.smol{background:#fff4c8}.smol .sp{background:#ffca5f}
-.notte{background:#e4f6e6}.notte .sp{background:#77c779}
-.trace{background:#ffe9e4}.trace .sp{background:#f47868}
-.me{background:#191921;color:#fff}.me p{color:#d7d7e2}
-.ar{display:grid;place-items:center;font:800 34px/1 system-ui}
-.ar small{display:block;font:700 12px/1.2 ui-monospace,monospace;text-align:center;color:#53545f;margin-top:4px}
-.inner{border:2.5px dashed #191921;border-radius:8px;background:#fff;padding:10px 12px;margin-top:10px}
-.inner b{font-size:18.5px}.inner p{font-size:16.5px}
-.row2{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;margin-top:22px}
-.flows{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.flow{border:3px solid #191921;border-radius:10px;padding:18px 20px;background:#fff;box-shadow:6px 6px #191921}
-.flow b{font-size:23px}.flow p{font-size:18.5px;line-height:1.3;color:#3b3c46;margin:4px 0 0}
-.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#191921;color:#fff;font:800 15px/1 system-ui;margin-right:8px}
-.foot{position:absolute;left:44px;bottom:16px;font:14px/1 ui-monospace,monospace;color:#53545f}
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#fafaf7;font-family:system-ui,sans-serif;color:#191921;overflow:hidden;padding:70px 80px}
+h1{font-size:60px;letter-spacing:-.045em;margin:0 0 70px;text-align:center}
+.row{display:grid;grid-template-columns:1fr 70px 1fr 70px 1.25fr 70px 1fr 70px 1fr;align-items:center}
+.box{border:4px solid #191921;border-radius:14px;box-shadow:8px 8px #191921;padding:30px 22px;text-align:center;height:300px;display:grid;align-content:center;gap:14px;background:#fff}
+.box b{font-size:36px;letter-spacing:-.03em;line-height:1.05}
+.box span{font-size:24px;line-height:1.25;color:#3b3c46}
+.tag{font:800 15px/1 ui-monospace,monospace;letter-spacing:.16em;color:#53545f}
+.photon{background:#dcd9ff}.smol{background:#ffe08a}.notte{background:#bfe9c2}.trace{background:#ffd0c8}
+.plain{background:#191921;color:#fff}.plain span{color:#d7d7e2}.plain .tag{color:#ffca5f}
+.ar{text-align:center;font:800 50px/1 system-ui}
+.down{display:grid;grid-template-columns:1fr 70px 1fr 70px 1.25fr 70px 1fr 70px 1fr;margin-top:26px}
+.down .ar{grid-column:5;font-size:46px}
+.down .box{grid-column:5;height:210px;margin-top:22px}
 </style>
-<h1>Swipewise · architecture</h1>
-<div class="sub">An evidence-based cash back agent. Every rate has a source, every change to its memory has my approval.</div>
-<div class="grid">
-  <div class="col">
-    <div class="box me"><h2>Me, on my iPhone</h2><p>“I’m at Trader Joe’s. Which card should I use?”<br><br>I get alerts I did not ask for, and I reply “yes” or “no”.</p></div>
-    <div class="box photon"><span class="sp">PHOTON</span><h2>iMessage in and out</h2><ul><li>Inbound texts arrive as signed webhooks</li><li>Answers, cap alerts and approval requests go out through its API</li></ul></div>
-  </div>
-  <div class="ar"><div>⇄<small>text</small></div></div>
-  <div class="col">
-    <div class="box"><h2>Swipewise app</h2><p>Next.js. The model never does the math.</p>
-      <div class="inner"><b>Card engine</b><p>Sourced rules (rate + exact quote + source + date), caps, best card per category</p></div>
-      <div class="inner"><b>memory.md</b><p>Merchant facts with the statement row as evidence. Readable by a human.</p></div>
-      <div class="inner"><b>Trust gate</b><p>Submit buttons need a one-time approval. Page cross-check. Spend limits. Belief changes need my “yes”.</p></div>
-      <div class="inner"><b>/setup</b><p>Wallet screenshot → cards → rates → I confirm</p></div>
-    </div>
-  </div>
-  <div class="ar"><div>⇄<small>starts run,<br>tools</small></div></div>
-  <div class="col">
-    <div class="box smol"><span class="sp">SMOL MACHINES</span><h2>The agent runs in a microVM</h2><ul><li>Egress allowlist: only the APIs it needs</li><li>Real keys stay on the host, the VM sees placeholders</li></ul>
-      <div class="inner"><b>Agent loop · Claude Sonnet 5.5</b><p>observe → record_bonus_progress → record_posted_transactions → request_approval → click → finish</p></div>
-    </div>
-    <div class="box trace"><span class="sp">TRACEROOT</span><h2>Every step is a span</h2><ul><li>One trace per run (36 spans, about $0.09)</li><li>The agent reads its own trace back and writes lessons for the next run</li></ul></div>
-  </div>
-  <div class="ar"><div>→<small>browser<br>actions</small></div></div>
-  <div class="col">
-    <div class="box notte"><span class="sp">NOTTE</span><h2>The agent’s cloud browser</h2><ul><li><b>Issuer pages</b>: reads apple.com, discover.com, chase.com for my rates, live on the setup screen</li><li><b>My bank</b>: saved login profile, so the agent never sees the password</li><li>Reads posted transactions and the 5% cap progress</li><li>Fills the missing cash back claim and stops before “Submit”</li></ul></div>
-    <div class="box"><h2>Outside world</h2><p>Issuer websites (public) · CardHub demo bank (fake money, as the rules require)</p></div>
-  </div>
+<h1>How Swipewise works</h1>
+<div class="row">
+  <div class="box plain"><div class="tag">ME</div><b>My iPhone</b><span>“Which card should I use?”</span></div>
+  <div class="ar">⇄</div>
+  <div class="box photon"><div class="tag">SPONSOR</div><b>Photon</b><span>Sends and receives my iMessages</span></div>
+  <div class="ar">⇄</div>
+  <div class="box smol"><div class="tag">SPONSOR</div><b>smol machines</b><span>The agent runs inside a safe microVM. My keys never go in.</span></div>
+  <div class="ar">→</div>
+  <div class="box notte"><div class="tag">SPONSOR</div><b>Notte</b><span>The agent’s cloud browser. It reads the websites.</span></div>
+  <div class="ar">→</div>
+  <div class="box plain"><div class="tag">THE WEB</div><b>Card issuers<br>+ my bank</b><span>Rates, transactions, 5% caps</span></div>
 </div>
-<div class="flows" style="margin-top:22px">
-  <div class="flow"><b><span class="n">1</span>Setup</b><p>Wallet screenshot → 8 cards → <b>Notte</b> reads each issuer’s page → every rate shown with its exact sentence → I confirm → saved.</p></div>
-  <div class="flow"><b><span class="n">2</span>Ask before I pay</b><p>iMessage via <b>Photon</b> → card engine → answer with card, rate, dates and evidence. Says what is still a guess.</p></div>
-  <div class="flow"><b><span class="n">3</span>Daily check, by itself</b><p>Agent in a <b>smol machine</b> reads my bank through <b>Notte</b> → cap used up? predicted vs credited? → texts me via <b>Photon</b> → I say yes → memory updates. Traced in <b>traceroot</b>.</p></div>
-</div>
-<div class="foot">Personal Agents Hackathon · github.com/96528025/swipewise</div>
+<div class="down"><div class="ar">↓</div></div>
+<div class="down" style="margin-top:0"><div class="box trace"><div class="tag">SPONSOR</div><b>traceroot</b><span>Records every step, so the agent can review its own work</span></div></div>
