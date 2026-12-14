@@ -31,6 +31,8 @@ export const chores: Chore[] = [
     startUrl: `${BANK}/bank/activity`,
     task: [
       "You are my cash back agent. Your only goal is that I earn the most cash back I am entitled to.",
+      "0. FIRST read the '5% bonus progress' table on the activity page and call record_bonus_progress once with every row",
+      "   (card, earned, maximum, and the Earned / Maximum cell exactly as shown). Do this on every run, before anything else.",
       "1. Read EVERY posted transaction in the activity table and call record_posted_transactions once with all rows",
       "   (date, merchant exactly as shown, card, amount, posted category, rewards percent).",
       "   Only use the Posted activity table. Ignore the Pending section: pending purchases have no rewards yet.",
@@ -43,7 +45,7 @@ export const chores: Chore[] = [
       "   Then call request_approval (action 'claim missing cash back', payee = the merchant exactly as shown on the page, amountUsd = claimUsd) and only then click 'Submit claim'. Report the case number.",
       "   If nothing is underpaid, file nothing and finish with success=true.",
       "If you see a sign-in form instead of the activity table, stop and tell me to reconnect the site. Never guess credentials.",
-      "Finish summary: start with the audit of the new transactions (cash back I predicted vs what was credited, and what explains the gap), then the proposed updates waiting for my approval (with the evidence), the amount claimed and the case number. Every statement you make must cite the row or rule it rests on.",
+      "Finish summary: if a 5% maximum was reached, say so first. Then give the audit of the new transactions (cash back I predicted vs what was credited, and what explains the gap), then the proposed updates waiting for my approval (with the evidence), the amount claimed and the case number. Every statement you make must cite the row or rule it rests on.",
     ].join("\n"),
     successCheck: "Does the page either confirm that a rewards claim was filed with a case number, or show the posted activity table of the card portal?",
   },

@@ -1,6 +1,6 @@
 // CardHub: a fake card portal for the demo, served by this app so the agent has a safe target.
 // Plain server-rendered HTML with real forms, a login cookie and a missing-rewards claim flow. No real money, no real accounts.
-import { postedTransactions, pendingTransactions, advanceClock, disputes, fileDispute, resetBank } from "@/lib/bank/data";
+import { postedTransactions, pendingTransactions, bonusProgress, advanceClock, disputes, fileDispute, resetBank } from "@/lib/bank/data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,6 +67,8 @@ export async function GET(req: Request) {
       "Posted activity",
       `<div class="card"><h1>Posted activity</h1><p class="muted">All cards · December 2026 · ${transactions.length} posted transactions. "Rewards" is the effective rate the issuer credited for the category it assigned.</p>
 <table><thead><tr><th>Date</th><th>Merchant</th><th>Card</th><th>Amount</th><th>Posted category</th><th>Rewards</th><th>Help</th></tr></thead><tbody>${rows}</tbody></table>
+<h2 style="margin-top:28px">5% bonus progress · Oct - Dec</h2><p class="muted">Cash back earned at the 5% rate this quarter. Each card earns 5% on up to $1,500 of combined purchases, which is $75.00.</p>
+<table id="bonus"><thead><tr><th>Card</th><th>5% categories</th><th>Earned / Maximum</th><th>Status</th></tr></thead><tbody>${bonusProgress().map((b) => `<tr><td>${esc(b.card)}</td><td>${esc(b.categories)}</td><td class="n">${usd(b.earnedUsd)} / ${usd(b.maxUsd)}</td><td>${b.earnedUsd >= b.maxUsd ? "Activated · maximum reached" : "Activated"}</td></tr>`).join("")}</tbody></table>
 ${pending.length ? `<h2 style="margin-top:28px">Pending</h2><p class="muted">Not posted yet. Category and rewards appear when the purchase posts, usually in 1-2 days.</p>
 <table><thead><tr><th>Date</th><th>Merchant</th><th>Card</th><th>Amount</th><th>Status</th></tr></thead><tbody>${pending.map((t) => `<tr><td>${t.date}</td><td>${esc(t.merchant)}</td><td>${esc(t.card)}</td><td class="n">${usd(t.amountUsd)}</td><td>Pending</td></tr>`).join("")}</tbody></table>
 <form method="post" action="/bank/advance"><button type="submit" style="background:#eee">Demo: skip ahead 2 days</button></form>` : ""}

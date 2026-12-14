@@ -209,7 +209,7 @@ export function reconcile(all: PostedTx[], runId?: string): { checked: number; m
     const postedCategory = toCategory(tx.postedCategory);
     const used = findCard(tx.card);
     // No sourced rule for the card that was used = no prediction. I do not audit what I cannot source.
-    const expectedPct = used && hasRules(used) ? rateFor(used, expectedCategory) : NaN;
+    const expectedPct = used && hasRules(used) ? rateFor(used, expectedCategory, { ignoreCap: true }) : NaN;
     const merchant = normalizeMerchant(tx.merchant);
     const row = `statement ${tx.date ?? ""}: "${tx.merchant}" posted as "${tx.postedCategory}", ${tx.rewardPct}% credited on ${tx.card}`.replace("  ", " ");
     // A posted row that agrees with what we already believe is saved as confirmation. A row that
@@ -356,4 +356,32 @@ export function decideRuleProposals(approve: boolean, by: string): SourcedRule[]
   });
   writeMemory();
   return decided;
+}
+
+
+// ---- Bonus cap progress the agent reads from the bank's own rewards page ---------------------------
+/** Save each card's 5% progress with the bank page as evidence. Returns one alert per cap that has just been used up. */
+export function recordBonusProgress(rows: { card: string; earnedUsd: number; maxUsd: number; shown: string }[]): { recorded: string[]; alerts: string[] } {
+  const t = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  const recorded: string[] = [], newlyReached: { card: Card; pct: number; cats: Category[]; shown: string; end: string }[] = [];
+  update((db) => {
+    for (const row of rows) {
+      const card = findCard(row.card);
+      if (!card || !(row.maxUsd > 0)) continue;
+      const period = (db.rules ?? []).filter((r) => r.cardId === card.id && r.end && r.start! <= t && t <= r.end);
+      const top = Math.max(0, ...period.map((r) => r.pct));
+      const hit = period.filter((r) => r.pct === top);
+      if (!hit.length) continue;
+      const was = hit.every((r) => r.cap && r.cap.earnedUsd >= r.cap.maxUsd);
+      for (const r of hit) r.cap = { earnedUsd: row.earnedUsd, maxUsd: row.maxUsd, asOf: t, quote: row.shown, source: "your bank's rewards page, read by the agent" };
+      recorded.push(`${card.name}: $${row.earnedUsd} of $${row.maxUsd} at ${top}%`);
+      if (!was && row.earnedUsd >= row.maxUsd) newlyReached.push({ card, pct: top, cats: [...new Set(hit.flatMap((r) => r.categories.filter((c): c is Category => c !== "all")))], shown: row.shown, end: hit[0].end! });
+    }
+  });
+  writeMemory();
+  const alerts = newlyReached.map((n) => {
+    const next = n.cats.map((c) => { const b = bestCards(c)[0]; return b ? `${c.replace("_", " ")}: ${b.card.name} (${b.pct}%)` : ""; }).filter(Boolean);
+    return `Heads up: your ${n.card.name} ${n.pct}% bonus is used up for this quarter. Your bank's rewards page shows "${n.shown}" today, so it now earns only its base rate until ${fmtDate(n.end)}.\nFrom now on use, for ${next.join("; ")}.\nI found this myself while checking your posted transactions. You did not need to tell me.`;
+  });
+  return { recorded, alerts };
 }

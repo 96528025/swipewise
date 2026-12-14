@@ -11,7 +11,8 @@ import { update, now } from "../store";
 import { isSensitiveLabel, pageMismatch } from "../trust/policy";
 import { consumeApproval, requestApproval } from "../trust/approvals";
 import { latestInboundEmails } from "../adapters/primitive";
-import { reconcile, recommend } from "../cards/engine";
+import { reconcile, recommend, recordBonusProgress } from "../cards/engine";
+import { notify } from "../adapters/notify";
 
 type Element = { id: string; type: string; label: string };
 export type ToolCtx = {
@@ -244,6 +245,24 @@ export function buildTools(ctx: ToolCtx) {
           note: r.findings.length ? "Each mismatch was sent to the human as a proposed update with its statement row as evidence. Nothing is changed until they approve." : undefined,
           underpaid: r.shortfalls.map((s) => ({ merchant: s.merchant, card: s.card, purchaseUsd: s.amountUsd, creditedPct: s.creditedPct, owedPct: s.owedPct, claimUsd: s.missingUsd, why: s.why })),
         };
+      }),
+    }),
+
+    record_bonus_progress: tool({
+      description:
+        "Save each card's 5% bonus progress exactly as the bank's '5% bonus progress' table shows it. If a card's maximum has just been reached, the human is told right away which card to use instead.",
+      inputSchema: z.object({
+        rows: z.array(z.object({
+          card: z.string(),
+          earnedUsd: z.number(),
+          maxUsd: z.number(),
+          shown: z.string().describe("The Earned / Maximum cell exactly as shown, e.g. $75.00 / $75.00"),
+        })).min(1),
+      }),
+      execute: step(ctx, "record_bonus_progress", async (input: { rows: Parameters<typeof recordBonusProgress>[0] }) => {
+        const r = recordBonusProgress(input.rows);
+        for (const a of r.alerts) await notify(a);
+        return { recorded: r.recorded, capsJustReached: r.alerts.length, humanWasAlerted: r.alerts.length > 0 };
       }),
     }),
 

@@ -33,6 +33,12 @@ export function advanceClock() {
   fs.writeFileSync(clockFile(), JSON.stringify({ advancedAt: new Date().toISOString() }));
 }
 export const postedTransactions = (): BankTx[] => (advanced() ? [...transactions, ...pendingToday] : transactions);
+/** The issuer's own "5% bonus" progress, as a bank app shows it. The Chase Freedom cap fills up when the new Trader Joe's purchase posts. */
+export const bonusProgress = () => [
+  { card: "Chase Freedom", categories: "Grocery Stores (excluding Walmart and Target), Dining", earnedUsd: advanced() ? 75 : 72.61, maxUsd: 75 },
+  { card: "Chase Freedom Flex", categories: "Grocery Stores (excluding Walmart and Target), Dining", earnedUsd: 5.83, maxUsd: 75 },
+  { card: "Discover it", categories: "Restaurants, Entertainment, Utilities", earnedUsd: 0.99, maxUsd: 75 },
+];
 export const pendingTransactions = (): BankTx[] => (advanced() ? [] : pendingToday);
 
 export type Dispute = { caseNumber: string; txId: string; reason: string; details: string; claimUsd: number; at: string };

@@ -22,7 +22,8 @@
     "connect:demo": "tsx --env-file-if-exists=.env scripts/connect-demo.ts",
     "reset:learning": "tsx --env-file-if-exists=.env scripts/reset-learning.ts",
     "rules": "tsx --env-file-if-exists=.env scripts/rules.ts",
-    "daily": "tsx --env-file-if-exists=.env scripts/daily.ts"
+    "daily": "tsx --env-file-if-exists=.env scripts/daily.ts",
+    "demo:day": "tsx --env-file=.env scripts/demo-day.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

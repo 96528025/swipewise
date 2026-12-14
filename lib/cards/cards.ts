@@ -93,10 +93,10 @@ export const rulesOf = (card: Card): SourcedRule[] => (read().rules ?? []).filte
 export const hasRules = (card: Card) => rulesOf(card).length > 0;
 
 /** The sourced rule that applies to this card and category today, or undefined if there is none. */
-export function ruleFor(card: Card, category: Category): SourcedRule | undefined {
+export function ruleFor(card: Card, category: Category, opts: { ignoreCap?: boolean } = {}): SourcedRule | undefined {
   const t = today();
   // A rate whose cap is used up, or that still needs activating, no longer applies: fall back to the next rule.
-  const active = rulesOf(card).filter((r) => (!r.start || r.start <= t) && (!r.end || t <= r.end) && !capReached(r) && r.activated !== false);
+  const active = rulesOf(card).filter((r) => (!r.start || r.start <= t) && (!r.end || t <= r.end) && (opts.ignoreCap || !capReached(r)) && r.activated !== false);
   const top = (rs: SourcedRule[]) => rs.sort((a, b) => b.pct - a.pct)[0];
   const specific = top(active.filter((r) => r.categories.includes(category)));
   const base = top(active.filter((r) => r.categories.includes("all")));
@@ -104,4 +104,4 @@ export function ruleFor(card: Card, category: Category): SourcedRule | undefined
 }
 
 /** % back from sourced rules only. 0 means "no verified rule", never an assumption. */
-export const rateFor = (card: Card, category: Category) => ruleFor(card, category)?.pct ?? 0;
+export const rateFor = (card: Card, category: Category, opts: { ignoreCap?: boolean } = {}) => ruleFor(card, category, opts)?.pct ?? 0;
