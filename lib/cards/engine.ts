@@ -15,7 +15,7 @@ export function writeMemory() {
   const db = read();
   const facts = db.merchantFacts ?? [];
   const lines = [
-    "# Swipewise memory",
+    "# SwipeWise memory",
     "",
     "What I believe about how your bank codes each merchant. Every line rests on a statement row.",
     "Lines marked APPROVED changed my earlier belief and were approved by you. Lines marked CONFIRMED matched my guess.",

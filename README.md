@@ -1,4 +1,4 @@
-# Swipewise
+# SwipeWise
 
 **A cash back agent that shows its sources.** Ask it which card to use before you pay. When the purchase posts, it compares the cash back it predicted with what your bank credited, explains every dollar of the gap, and asks you before it changes anything it believes.
 
@@ -6,7 +6,7 @@ Built solo for the Personal Agents Hackathon (Dec 13, 2026) on the [nottelabs/ha
 
 > The bank in this demo is fake. CardHub (`/bank`) is a demo card portal served by this app, with made-up transactions. No real bank account, card number or money is involved. The reward rules are real: they are read from the issuers' public pages.
 
-![How Swipewise works](docs/architecture.png)
+![How SwipeWise works](docs/architecture.png)
 
 ## The problem
 
@@ -154,7 +154,7 @@ Merchants it has never seen on a statement: 3 of 4 correct. The miss is a bakery
 
 Open `/setup`:
 
-1. **What credit cards do you have?** Upload a screenshot of Apple Wallet. Only card names are read. The preview stays in the browser tab, the strip with card digits is covered, and the image is never stored. If a card face does not show its product name, Swipewise asks which card it is.
+1. **What credit cards do you have?** Upload a screenshot of Apple Wallet. Only card names are read. The preview stays in the browser tab, the strip with card digits is covered, and the image is never stored. If a card face does not show its product name, SwipeWise asks which card it is.
 2. **Reading the rates.** The agent opens each issuer's own page in a Notte cloud browser. The live browser is embedded in the page, so you watch it read apple.com, discover.com and chase.com.
 3. **You confirm.** Every rate is listed with the issuer's exact sentence. Nothing is saved until you approve.
 
@@ -162,7 +162,7 @@ Open `/setup`:
 
 ## Caps and activation
 
-A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. Swipewise takes both from a screenshot of the issuer's own app, never from an estimate: the benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is. The answer then says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used and the answer says why, with the figure it relied on.
+A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. SwipeWise takes both from a screenshot of the issuer's own app, never from an estimate: the benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is. The answer then says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used and the answer says why, with the figure it relied on.
 
 Tested with one real screenshot (extraction) and a simulated full cap (recommendation switches to the next best card). The progress figure is only as fresh as the last screenshot; it is not yet advanced automatically from posted transactions.
 

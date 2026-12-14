@@ -2,7 +2,7 @@
 import { chromium } from "playwright-core";
 const out = process.argv[2];
 const lines = [
-  "I have eight credit cards. Every quarter the 5% categories change. At the register I never remember which card to use. Swipewise tells me, and proves it.",
+  "I have eight credit cards. Every quarter the 5% categories change. At the register I never remember which card to use. SwipeWise tells me, and proves it.",
   "Setup takes one screenshot of my Apple Wallet. It reads card names only, and asks me when it is not sure.",
   "It reads each issuer’s own page in a Notte cloud browser and keeps the exact sentence.",
   "I confirm every rate. No rule, no number.",

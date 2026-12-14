@@ -81,14 +81,14 @@ export default function Setup() {
         <div className="su-q" aria-hidden="true">?</div>
         <div className="su-ask">
           <h1>Which card should I use at checkout?</h1>
-          <button onClick={() => document.getElementById("step1")?.scrollIntoView({ behavior: "smooth" })}>Set up Swipewise <span>↓</span></button>
+          <button onClick={() => document.getElementById("step1")?.scrollIntoView({ behavior: "smooth" })}>Set up SwipeWise <span>↓</span></button>
         </div>
       </section>
 
       <div className="su-body">
         <section className="su-step" id="step1">
           <span className="su-n">STEP 1</span>
-          <h2>Welcome to Swipewise. What credit cards do you have?</h2>
+          <h2>Welcome to SwipeWise. What credit cards do you have?</h2>
           <p>Send a screenshot of your Apple Wallet. I only read card names. I never read or keep card numbers.</p>
           <div className="su-actions">
             <label className="upload">{state.walletImported ? "Upload again" : "Upload Wallet screenshot"}<input id="wallet-file" type="file" accept="image/*" multiple onChange={upload} /></label>
