@@ -60,15 +60,15 @@ All of these are frames from the demo video: the real setup page and my real pho
 
 **Sponsor dashboards from the day**
 
-![Notte sessions](docs/screenshots/06-sponsor-notte.jpg)
-![Photon messages](docs/screenshots/07-sponsor-photon.jpg)
-![traceroot traces](docs/screenshots/08-sponsor-traceroot.jpg)
+![Notte sessions](docs/screenshots/06-notte-1of4.jpg)
+![Photon messages](docs/screenshots/07-photon-2of4.jpg)
+![traceroot traces](docs/screenshots/08-traceroot-3of4.jpg)
 
 **smol machines: the agent runs in a microVM on my laptop**
 
 smol machines runs locally through `smolvm`, so there is no cloud dashboard. This is real terminal output from a microVM: the guest only sees a placeholder for the API key, and hosts outside the allowlist are blocked. `./smol/run.sh reconcile-rewards` runs the whole chore the same way.
 
-![smol machines microVM](docs/screenshots/09-sponsor-smol-machines.jpg)
+![smol machines microVM](docs/screenshots/09-smol-machines-4of4.jpg)
 
 ## The stack
 
