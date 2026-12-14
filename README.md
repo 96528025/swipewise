@@ -6,6 +6,8 @@ Built solo for the Personal Agents Hackathon (Dec 13, 2026) on the [nottelabs/ha
 
 > The bank in this demo is fake. CardHub (`/bank`) is a demo card portal served by this app, with made-up transactions. No real bank account, card number or money is involved. The reward rules are real: they are read from the issuers' public pages.
 
+![How Swipewise works](docs/architecture.png)
+
 ## The problem
 
 I hold several cash back cards. Each quarter, different cards pay 5% on different categories. Standing at the register at Trader Joe's, I do not remember which card is best this quarter, and looking it up card by card is tedious. I want to ask, get an answer I can check, and know afterwards whether the answer was right.
@@ -31,6 +33,36 @@ Everything the agent believes is written to `.data/memory.md` in plain language,
 | Daily check | A purchase made today posts a day or two later, and only then shows the cash back credited. The agent logs in to the bank in a Notte browser, reads posted transactions, and examines only the ones that are new since its last check: predicted cash back vs credited. | Your statement |
 | Corrections | When a merchant posts under a different category than it believed (a bakery is not a restaurant), it proposes an update with the statement row and waits for approval. | Your statement |
 | Missing cash back claim | When the bank posts a category that earns a bonus but credits a lower rate, it fills in a claim quoting the issuer's rule and stops at "Submit claim" until you approve. | Issuer rule + statement |
+
+## Screenshots
+
+All of these are frames from the demo video: the real setup page and my real phone.
+
+**Setup: the agent reads each issuer's page in a Notte cloud browser**
+
+![Setup step 2, Notte live view](docs/screenshots/01-setup-notte-live.jpg)
+
+**Setup: every rate comes with the issuer's exact sentence, and I confirm before anything is saved**
+
+![Setup step 3, confirm rates](docs/screenshots/02-setup-confirm-rates.jpg)
+
+**Scene 1: I ask at checkout (real iMessage, through Photon)**
+
+![Phone, ask which card](docs/screenshots/03-phone-ask.jpg)
+
+**Scene 2: the daily check. I do not ask, the agent texts me: the 5% cap is used up, and a bakery did not post as a restaurant**
+
+![Phone, daily check](docs/screenshots/04-phone-daily-check.jpg)
+
+**Scene 3: I ask the same question again and get a new answer**
+
+![Phone, ask again](docs/screenshots/05-phone-ask-again.jpg)
+
+**Sponsor dashboards from the day**
+
+![Notte sessions](docs/screenshots/06-sponsor-notte.jpg)
+![Photon messages](docs/screenshots/07-sponsor-photon.jpg)
+![traceroot traces](docs/screenshots/08-sponsor-traceroot.jpg)
 
 ## The stack
 
