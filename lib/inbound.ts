@@ -32,7 +32,8 @@ export async function handleInboundText(text: string, by: string): Promise<strin
     const pending = read().approvals.filter((a) => a.status === "pending");
     const target = reply.id ? pending.find((a) => a.id.endsWith(reply.id!)) : pending.length === 1 ? pending[0] : undefined;
     const rulesWaiting = pendingRuleProposals();
-    if (!pending.length && rulesWaiting.length) {
+    // A statement correction the agent just asked about comes before any rules waiting to be saved.
+    if (!pending.length && rulesWaiting.length && !pendingProposals().length) {
       const done = decideRuleProposals(reply.approve, by);
       return reply.approve ? `Saved ${done.length} rule${done.length > 1 ? "s" : ""} with the email as evidence. I will use ${done.length > 1 ? "them" : "it"} from now on.` : "Okay, I saved nothing from that email.";
     }

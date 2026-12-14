@@ -9,3 +9,6 @@ next-env.d.ts
 tsconfig.tsbuildinfo
 artifacts
 demo/assets/store.jpg
+public/store.jpg
+demo/setup-real.mp4
+demo/setup-real-full.mp4

@@ -1,0 +1,39 @@
+.su { background: var(--paper); min-height: 100vh; }
+.su-hero { position: relative; height: 100vh; min-height: 620px; overflow: hidden; background: #222 url(/store.jpg) center 78% / cover; }
+.su-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(10,10,20,.55) 66%, rgba(10,10,20,.93) 100%); }
+.su-q { position: absolute; left: 50%; top: 45%; margin-left: -.24em; font: 900 min(42vh, 360px)/.8 Georgia, serif; color: #e0162b; -webkit-text-stroke: 5px #fff; text-shadow: 8px 8px 0 rgba(0,0,0,.55); z-index: 3; animation: suwob 2.4s ease-in-out infinite; }
+@keyframes suwob { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg) scale(1.04); } }
+.su-fan { position: absolute; left: 50%; top: 54%; width: 1070px; margin-left: -535px; height: 200px; z-index: 2; }
+.cc { position: absolute; width: 214px; height: 135px; border-radius: 11px; box-shadow: 0 10px 24px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.22); font-family: system-ui, sans-serif; transform-origin: 50% 100%; overflow: hidden; }
+.cc::before { content: ""; position: absolute; left: -30%; top: 38%; width: 170%; height: 120%; border-radius: 50%; border-top: 26px solid var(--streak); transform: rotate(-9deg); filter: blur(7px); }
+.cc > * { position: absolute; z-index: 1; }
+.cc .brand { left: 14px; top: 11px; font: italic 800 19px/1 system-ui; letter-spacing: -.02em; }
+.cc .brand small { display: block; font: 800 9.5px/1 system-ui; font-style: normal; letter-spacing: .13em; margin: 3px 0 0 26px; color: var(--sub, inherit); }
+.cc .brand.plain { font-style: normal; font-size: 16px; } .cc .brand.plain small { margin-left: 0; }
+.cc .chipx { left: 16px; top: 54px; width: 31px; height: 24px; border-radius: 5px; background: linear-gradient(135deg, #f2f2f2, #a9adb3); box-shadow: inset 0 0 0 1px rgba(0,0,0,.28); }
+.cc .nm { left: 16px; bottom: 13px; font: 600 11px/1 ui-monospace, monospace; letter-spacing: .2em; }
+.cc .net { right: 13px; bottom: 10px; font: 800 italic 19px/1 system-ui; }
+.cc .net.sm { font: 800 9px/1.05 system-ui; letter-spacing: .06em; text-align: right; }
+.cc .net.mc { width: 36px; height: 22px; } .cc .net.mc::before, .cc .net.mc::after { content: ""; position: absolute; top: 0; width: 22px; height: 22px; border-radius: 50%; }
+.cc .net.mc::before { left: 0; background: #eb3b2e; } .cc .net.mc::after { right: 0; background: #f5a623; opacity: .9; }
+.su-ask { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; z-index: 4; color: #fff; }
+.su-ask h1 { font-size: clamp(30px, 4vw, 54px); color: #fff; margin: 0 0 16px; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+.su-body { max-width: 1040px; margin: 0 auto; padding: 56px 28px 120px; display: grid; gap: 28px; }
+.su-step { border: 2px solid var(--ink); border-radius: 6px; background: white; box-shadow: 5px 5px var(--ink); padding: 26px 30px; display: grid; gap: 14px; }
+.su-step.off { opacity: .45; }
+.su-step h2 { font-size: 27px; letter-spacing: -.03em; }
+.su-step > p { font-size: 17px; }
+.su-n { font: 700 13px/1 ui-monospace, monospace; letter-spacing: .14em; color: var(--muted); }
+.su-cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.su-chip { border: 2px solid var(--ink); border-radius: 5px; padding: 6px 10px; font-weight: 650; background: var(--paper); }
+.su-chip.pts { border-style: dashed; color: var(--muted); font-weight: 500; }
+.su-line { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid #c9c9d2; border-radius: 5px; font-size: 15px; }
+.su-line code { font-size: 13px; }
+.su-line.reading { background: #fff4c8; border-color: var(--ink); }
+.su-line.done { background: #e4f6e6; }
+.su-rule { border: 1px solid var(--ink); border-radius: 5px; padding: 10px 14px; background: var(--paper); }
+.su-rule q { display: block; font-style: italic; color: var(--muted); font-size: 14px; margin-top: 3px; }
+.su-rule code { font-size: 12px; color: #00675a; }
+.su-done { background: #e4f6e6; border: 2px solid #2c8a4b; border-radius: 6px; padding: 14px 18px; font-size: 18px; font-weight: 650; }
+.su-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.su-actions .upload { display: inline-block; padding: 12px 22px; }
