@@ -10,7 +10,7 @@ type State = {
   rules: number;
   ruleProposals: { card: string; pct: number; label: string; start?: string; end?: string; quote: string; source: string }[];
 };
-type Lookup = { running: boolean; steps: { url: string; cards: string[]; status: string; rules: number }[] };
+type Lookup = { running: boolean; viewerUrl?: string; sessionId?: string; steps: { url: string; cards: string[]; status: string; rules: number }[] };
 
 const FACE: Record<string, { b: string; sub?: string; plain?: boolean; bg: string; fg: string; streak: string; sub2?: string; net: string; sm?: boolean }> = {
   "Apple Card": { b: "Apple Card", plain: true, bg: "linear-gradient(135deg,#ffffff,#ececf1)", fg: "#3a3a40", streak: "rgba(0,0,0,.04)", net: "mc" },
@@ -30,6 +30,8 @@ export default function Setup() {
   const [lookup, setLookup] = useState<Lookup>({ running: false, steps: [] });
   const [msg, setMsg] = useState("");
   const [saved, setSaved] = useState(0);
+  // Previews live only in this browser tab; the screenshots are never stored.
+  const [previews, setPreviews] = useState<string[]>([]);
   const refresh = useCallback(async () => {
     setState(await fetch("/api/state").then((r) => r.json()));
     setLookup(await fetch("/api/setup").then((r) => r.json()));
@@ -40,6 +42,7 @@ export default function Setup() {
   async function upload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = [...(e.target.files ?? [])];
     if (!files.length) return;
+    setPreviews(files.map((f) => URL.createObjectURL(f)));
     setMsg("Reading your screenshot. I only read card names, never numbers…");
     const body = new FormData();
     for (const f of files) body.append("image", f);
@@ -91,7 +94,8 @@ export default function Setup() {
             <label className="upload">{state.walletImported ? "Upload again" : "Upload Wallet screenshot"}<input id="wallet-file" type="file" accept="image/*" multiple onChange={upload} /></label>
             {msg && <p>{msg}</p>}
           </div>
-          {state.walletImported && <>
+          {previews.length > 0 && <div className="su-shots">{previews.map((src, i) => <figure key={i}><img src={src} alt={`Wallet screenshot ${i + 1}`} /><figcaption>digits hidden</figcaption></figure>)}</div>}
+          {state.walletImported && (previews.length === 0 || !msg) && <>
             <p><strong>I found {state.wallet.length} cards.</strong> {cash.length} earn cash back. {points.length} earn points; a point has no official dollar value, so I do not compare those.</p>
             <div className="su-cards">{cash.map((c) => <span className="su-chip" key={c.name}>{c.name}</span>)}{points.map((c) => <span className="su-chip pts" key={c.name}>{c.name} · points</span>)}</div>
           </>}
@@ -111,11 +115,19 @@ export default function Setup() {
           <h2>I read your cash back rates from each issuer’s own website.</h2>
           <p>In a cloud browser (Notte). I never answer a rate from memory: every rate must come with the exact sentence from the issuer’s page.</p>
           {lookup.steps.length === 0 && <div className="su-actions"><button id="start-lookup" disabled={!walletReady} onClick={start}>Read my cards’ rates</button></div>}
+          <div className={lookup.steps.length ? "su-split" : ""}>
+          {lookup.steps.length > 0 && <div className="su-live">
+            <div className="su-livebar"><span className={lookup.running ? "dot on" : "dot"} />Notte cloud browser · {lookup.running ? "live" : "session closed"}{lookup.sessionId && <code>session {lookup.sessionId.slice(0, 8)}</code>}</div>
+            {lookup.viewerUrl ? <iframe src={lookup.viewerUrl} title="Notte live browser" allow="clipboard-read; clipboard-write" /> : <div className="su-liveoff">{lookup.running ? "Starting the browser…" : "Done. The browser session is closed."}</div>}
+          </div>}
+          <div className="su-lines">
           {lookup.steps.map((s) => <div className={`su-line ${s.status}`} key={s.url}>
             <span>{s.status === "done" ? "✓" : s.status === "reading" ? "…" : s.status === "failed" ? "✕" : "·"}</span>
             <span><strong>{s.cards.join(", ")}</strong><br /><code>{s.url.replace(/^https?:\/\//, "")}</code></span>
             <span>{s.status === "done" ? `${s.rules} rates found` : s.status === "reading" ? "reading the page…" : s.status === "failed" ? "could not read" : "waiting"}</span>
           </div>)}
+          </div>
+          </div>
         </section>
 
         <section className={`su-step ${state.ruleProposals.length || saved ? "" : "off"}`} id="step3">

@@ -37,3 +37,21 @@
 .su-done { background: #e4f6e6; border: 2px solid #2c8a4b; border-radius: 6px; padding: 14px 18px; font-size: 18px; font-weight: 650; }
 .su-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .su-actions .upload { display: inline-block; padding: 12px 22px; }
+.su-shots { display: flex; gap: 16px; }
+.su-shots figure { position: relative; margin: 0; width: 190px; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 4px 4px var(--ink); background: #111; }
+.su-shots img { display: block; width: 100%; }
+/* Cover the strip where a wallet shows the last digits of the front card. */
+.su-shots figcaption { position: absolute; left: 0; bottom: 3.5%; width: 62%; height: 7.5%; background: #191921; color: #fff; font: 600 10px/1 ui-monospace, monospace; display: grid; place-items: center; border-radius: 0 6px 6px 0; }
+.su-live { border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; box-shadow: 4px 4px var(--ink); }
+.su-livebar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #eeeeec; border-bottom: 2px solid var(--ink); font: 700 13px/1 ui-monospace, monospace; }
+.su-livebar code { margin-left: auto; font-weight: 400; }
+.su-livebar .dot { width: 10px; height: 10px; border-radius: 50%; background: #9a9aa5; }
+.su-livebar .dot.on { background: #e0162b; animation: sublink 1s steps(2) infinite; }
+@keyframes sublink { 50% { opacity: .25; } }
+.su-live iframe { display: block; width: 100%; aspect-ratio: 1280 / 800; border: 0; background: #fff; }
+.su-liveoff { padding: 18px; text-align: center; color: var(--muted); background: var(--paper); }
+.su-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+.su-lines { display: grid; gap: 8px; }
+.su-split .su-line { grid-template-columns: 18px 1fr; font-size: 13.5px; padding: 7px 10px; }
+.su-split .su-line > span:last-child { grid-column: 2; color: var(--muted); font-size: 12.5px; }
+.su-split .su-line code { font-size: 11px; word-break: break-all; }

@@ -22,7 +22,7 @@ await sleep(3500);
 await page.click(".su-ask button"); await sleep(2200);
 log("upload " + shots.length);
 await page.setInputFiles("#wallet-file", shots);
-await sleep(1500); every = 1600;
+await sleep(4000); every = 1600;
 await page.waitForFunction(() => document.querySelector(".su-cards") && !/Reading your screenshot/.test(document.body.innerText), null, { timeout: 150000 }); every = 200; await sleep(2500);
 // Answer "which card is this?" the way the owner did earlier.
 for (let i = 0; i < 12; i++) {
@@ -41,7 +41,7 @@ for (let i = 0; i < 12; i++) {
 await sleep(1500);
 await page.locator("#step2").scrollIntoViewIfNeeded(); await page.evaluate(() => document.getElementById("step2").scrollIntoView({ behavior: "smooth", block: "start" })); await sleep(1500);
 await page.hover("#start-lookup"); await sleep(600); await page.click("#start-lookup"); log("lookup started");
-await sleep(3000); every = 1600;
+await sleep(1500); await page.evaluate(() => document.getElementById("step2").scrollIntoView({ behavior: "smooth", block: "start" })); await sleep(2500); every = 1000;
 await page.waitForFunction(() => { const l = [...document.querySelectorAll(".su-line")]; return l.length > 0 && l.every((x) => x.classList.contains("done") || x.classList.contains("failed")); }, null, { timeout: 420000 });
 every = 200; log("lookup finished"); await sleep(2500);
 await page.evaluate(() => document.getElementById("step3").scrollIntoView({ behavior: "smooth", block: "start" })); await sleep(3000);

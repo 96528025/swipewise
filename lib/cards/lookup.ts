@@ -1,12 +1,12 @@
 // Read each wallet card's earn rates from the issuer's own pages, in a Notte browser, and report progress.
 // Used by the setup screen. Rules only become proposals; nothing is saved until the human approves.
-import { notte, stopSession } from "../notte";
+import { notte, stopSession, embedUrl } from "../notte";
 import { walletCards, type SourcedRule } from "./cards";
 import { extractRules } from "./extract";
 import { proposeRules } from "./engine";
 
 export type LookupStep = { url: string; cards: string[]; status: "waiting" | "reading" | "done" | "failed"; rules: number };
-type Lookup = { running: boolean; steps: LookupStep[]; startedAt?: string };
+type Lookup = { running: boolean; steps: LookupStep[]; startedAt?: string; viewerUrl?: string; sessionId?: string };
 const g = globalThis as unknown as { __lookup?: Lookup };
 export const lookupState = (): Lookup => (g.__lookup ??= { running: false, steps: [] });
 
@@ -22,6 +22,8 @@ export async function runLookup() {
   try {
     const s = await notte().sessions.start({ viewport_width: 1280, viewport_height: 800, idle_timeout_minutes: 3, max_duration_minutes: 12, tags: { purpose: "rules" } });
     sessionId = s.session_id;
+    st.sessionId = s.session_id;
+    st.viewerUrl = s.viewer_url ? embedUrl(s.viewer_url) : undefined;
     for (const step of st.steps) {
       step.status = "reading";
       try {
@@ -42,5 +44,6 @@ export async function runLookup() {
   } finally {
     if (sessionId) await stopSession(sessionId).catch(() => {});
     st.running = false;
+    st.viewerUrl = undefined;
   }
 }
