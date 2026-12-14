@@ -112,6 +112,16 @@ Merchants it has never seen on a statement: 3 of 4 correct. The miss is a bakery
 - `lib/inbound.ts`: questions, forwarded emails and approvals over Photon
 - `scripts/eval-cards.ts`: the before/after eval
 
+## Setup, as a new user sees it
+
+Open `/setup`:
+
+1. **What credit cards do you have?** Upload a screenshot of Apple Wallet. Only card names are read. The preview stays in the browser tab, the strip with card digits is covered, and the image is never stored. If a card face does not show its product name, Swipewise asks which card it is.
+2. **Reading the rates.** The agent opens each issuer's own page in a Notte cloud browser. The live browser is embedded in the page, so you watch it read apple.com, discover.com and chase.com.
+3. **You confirm.** Every rate is listed with the issuer's exact sentence. Nothing is saved until you approve.
+
+`node demo/record-setup.mjs <frames-dir>` drives this real screen with the installed Chrome and captures it (waits are sampled less often, so they play faster). The storefront photo on the opening screen is not in this repository.
+
 ## Caps and activation
 
 A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. Swipewise takes both from a screenshot of the issuer's own app, never from an estimate: the benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is. The answer then says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used and the answer says why, with the figure it relied on.
