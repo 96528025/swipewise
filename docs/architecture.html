@@ -1,29 +1,46 @@
 <!doctype html><meta charset="utf-8"><style>
-*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#fafaf7;font-family:system-ui,sans-serif;color:#191921;overflow:hidden;padding:70px 80px}
-h1{font-size:60px;letter-spacing:-.045em;margin:0 0 70px;text-align:center}
-.row{display:grid;grid-template-columns:1fr 70px 1fr 70px 1.25fr 70px 1fr 70px 1fr;align-items:center}
-.box{border:4px solid #191921;border-radius:14px;box-shadow:8px 8px #191921;padding:30px 22px;text-align:center;height:300px;display:grid;align-content:center;gap:14px;background:#fff}
-.box b{font-size:36px;letter-spacing:-.03em;line-height:1.05}
-.box span{font-size:24px;line-height:1.25;color:#3b3c46}
-.tag{font:800 15px/1 ui-monospace,monospace;letter-spacing:.16em;color:#53545f}
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#fafaf7;font-family:system-ui,sans-serif;color:#191921;overflow:hidden;padding:0}
+#w{width:1560px;padding:34px 44px;transform:scale(1.2308);transform-origin:0 0}
+h1{font-size:46px;letter-spacing:-.045em;margin:0 0 26px;text-align:center}
+.row{display:grid;grid-template-columns:.85fr 56px 1fr 56px 1.2fr 56px 1.1fr 56px .9fr;align-items:stretch}
+.box{border:4px solid #191921;border-radius:14px;box-shadow:7px 7px #191921;padding:20px 20px;background:#fff}
+.tag{font:800 13px/1 ui-monospace,monospace;letter-spacing:.16em;color:#53545f;margin-bottom:8px}
+.box b.t{display:block;font-size:31px;letter-spacing:-.03em;line-height:1.05}
+.box i{display:block;font-style:normal;font-size:19px;font-weight:650;margin:6px 0 10px}
+ul{margin:0;padding-left:20px}li{font-size:18px;line-height:1.3;color:#3b3c46;margin-bottom:6px}
 .photon{background:#dcd9ff}.smol{background:#ffe08a}.notte{background:#bfe9c2}.trace{background:#ffd0c8}
-.plain{background:#191921;color:#fff}.plain span{color:#d7d7e2}.plain .tag{color:#ffca5f}
-.ar{text-align:center;font:800 50px/1 system-ui}
-.down{display:grid;grid-template-columns:1fr 70px 1fr 70px 1.25fr 70px 1fr 70px 1fr;margin-top:26px}
-.down .ar{grid-column:5;font-size:46px}
-.down .box{grid-column:5;height:210px;margin-top:22px}
+.plain{background:#191921;color:#fff}.plain li,.plain p{color:#d7d7e2}.plain .tag{color:#ffca5f}
+.plain p{font-size:18px;line-height:1.3;margin:10px 0 0}
+.ar{display:grid;place-items:center;font:800 42px/1 system-ui}
+.mid{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:26px;margin-top:34px;align-items:stretch}
+.note{border:3px dashed #191921;border-radius:12px;padding:16px 20px;background:#fff}
+.note b{font-size:22px}.note p{font-size:18px;line-height:1.3;color:#3b3c46;margin:6px 0 0}
+.flows{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px}
+.flow{border:3px solid #191921;border-radius:12px;padding:16px 20px;background:#fff}
+.flow b{font-size:22px}.flow p{font-size:18px;line-height:1.32;color:#3b3c46;margin:6px 0 0}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#191921;color:#fff;font:800 16px/1 system-ui;margin-right:8px;vertical-align:2px}
+em{font-style:normal;font-weight:800;color:#191921}
 </style>
-<h1>How Swipewise works</h1>
+<div id="w"><h1>How Swipewise works</h1>
 <div class="row">
-  <div class="box plain"><div class="tag">ME</div><b>My iPhone</b><span>“Which card should I use?”</span></div>
+  <div class="box plain"><div class="tag">ME</div><b class="t">My iPhone</b><p>“I’m at Trader Joe’s. Which card should I use?”</p><p>I reply “yes” or “no” to what it finds.</p></div>
   <div class="ar">⇄</div>
-  <div class="box photon"><div class="tag">SPONSOR</div><b>Photon</b><span>Sends and receives my iMessages</span></div>
+  <div class="box photon"><div class="tag">SPONSOR</div><b class="t">Photon</b><i>My iMessage line to the agent</i><ul><li>My questions come in</li><li>Answers, cap alerts and “please confirm” go out</li></ul></div>
   <div class="ar">⇄</div>
-  <div class="box smol"><div class="tag">SPONSOR</div><b>smol machines</b><span>The agent runs inside a safe microVM. My keys never go in.</span></div>
+  <div class="box smol"><div class="tag">SPONSOR</div><b class="t">smol machines</b><i>The agent runs in a microVM</i><ul><li>Agent loop, driven by Claude</li><li>Can only reach the APIs it needs</li><li>My real keys stay outside</li></ul></div>
   <div class="ar">→</div>
-  <div class="box notte"><div class="tag">SPONSOR</div><b>Notte</b><span>The agent’s cloud browser. It reads the websites.</span></div>
+  <div class="box notte"><div class="tag">SPONSOR</div><b class="t">Notte</b><i>The agent’s cloud browser</i><ul><li>Reads issuer pages for my rates</li><li>Logs into my bank with a saved profile, never sees the password</li><li>Reads transactions and 5% caps</li></ul></div>
   <div class="ar">→</div>
-  <div class="box plain"><div class="tag">THE WEB</div><b>Card issuers<br>+ my bank</b><span>Rates, transactions, 5% caps</span></div>
+  <div class="box plain"><div class="tag">THE WEB</div><b class="t">Issuers<br>+ my bank</b><p>apple.com, discover.com, chase.com</p><p>Demo bank with fake money</p></div>
 </div>
-<div class="down"><div class="ar">↓</div></div>
-<div class="down" style="margin-top:0"><div class="box trace"><div class="tag">SPONSOR</div><b>traceroot</b><span>Records every step, so the agent can review its own work</span></div></div>
+<div class="mid">
+  <div class="note"><b>Evidence-based</b><p>Every rate keeps the issuer’s exact sentence, its source and the date. No rule, no number.</p></div>
+  <div class="box trace"><div class="tag">SPONSOR</div><b class="t">traceroot</b><i>Every step is recorded</i><ul><li>One trace per run</li><li>The agent reads it back to improve the next run</li></ul></div>
+  <div class="note"><b>A human is the last step</b><p>It changes what it believes, or submits anything, only after my “yes”.</p></div>
+</div>
+<div class="flows">
+  <div class="flow"><b><span class="n">1</span>Setup</b><p>Wallet screenshot → <em>Notte</em> reads each issuer’s page → I confirm the rates.</p></div>
+  <div class="flow"><b><span class="n">2</span>Ask before I pay</b><p>I text through <em>Photon</em> → card, rate, dates and the evidence.</p></div>
+  <div class="flow"><b><span class="n">3</span>Daily check, by itself</b><p>Agent in <em>smol</em> reads my bank via <em>Notte</em> → cap used up? 5% or 1%? → texts me → I say yes.</p></div>
+</div>
+</div>
