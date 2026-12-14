@@ -2,6 +2,8 @@
 
 **A cash back agent that shows its sources.** Ask it which card to use before you pay. When the purchase posts, it compares the cash back it predicted with what your bank credited, explains every dollar of the gap, and asks you before it changes anything it believes.
 
+**[▶ Watch the demo (3 min)](https://www.youtube.com/watch?v=orpQhc12EtI)**: the real setup page, my real iPhone, and how each sponsor tool is used.
+
 Built solo for the Personal Agents Hackathon (Dec 13, 2026) on the [nottelabs/hackathon-boilerplate](https://github.com/nottelabs/hackathon-boilerplate). The original boilerplate docs are in [BOILERPLATE.md](BOILERPLATE.md).
 
 > The bank in this demo is fake. CardHub (`/bank`) is a demo card portal served by this app, with made-up transactions. No real bank account, card number or money is involved. The reward rules are real: they are read from the issuers' public pages.
@@ -162,16 +164,23 @@ Open `/setup`:
 
 ## Caps and activation
 
-A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. SwipeWise takes both from a screenshot of the issuer's own app, never from an estimate: the benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is. The answer then says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used and the answer says why, with the figure it relied on.
+A 5% category is capped (Chase: up to $1,500 of combined purchases a quarter, which is $75 of cash back) and has to be activated. SwipeWise never estimates either one. It takes them from one of three places, and keeps the figure and where it came from:
 
-Tested with one real screenshot (extraction) and a simulated full cap (recommendation switches to the next best card). The progress figure is only as fresh as the last screenshot; it is not yet advanced automatically from posted transactions.
+1. **The bank's own rewards page, read by the agent.** On every daily check the agent reads the "5% bonus progress" table (for example `$75.00 / $75.00`) and records it. When a card has just reached its cap, it texts me without being asked and says which card to use from now on.
+2. **A screenshot of the issuer's app.** The benefits screen shows the progress figure (for example `$55/$75`) and "Activated". If the screenshot does not name the card, it asks which card it is.
+3. **A message from me** ("My Chase Freedom is at $75/$75"), saved only after I reply yes.
+
+While there is room, the answer says how much of the 5% is left ("$20.00 left, about $400 more spending at 5%"). When the cap is used up, or a period is not activated, that rate is no longer used: the recommendation switches to the next best card and says why, with the figure it relied on.
+
+What was tested: reading the progress table and the proactive alert ran end to end against the demo bank, with real iMessages. Extraction from a screenshot was tested with one real screenshot. The full-cap figure in the demo (`$75 / $75`) is demo-bank data.
 
 ## Limits
 
 - The bank is a demo portal. Connecting real bank accounts is not done.
 - `npm run daily` repeats the check every 24 hours while it keeps running. It is not installed as a system job, and the month-end total of credited cash back is not reconciled separately.
 - The agent cannot verify who sent a forwarded email or where a screenshot came from. It shows the quote and you decide.
-- Spending caps (for example 5% on up to $1,500 per quarter) and activation status are kept in the rule's wording but not calculated.
+- A cap figure is only as fresh as the last time it was read (daily check, screenshot or my message). SwipeWise does not add up my purchases to move it forward between reads. The figure is kept per card and covers all of that card's 5% categories for the quarter.
+- Activation is only known from a screenshot or the issuer's wording. The agent does not check it on the bank page, and it cannot activate a quarter for me.
 - Exclusions inside a category (Chase's grocery category excludes Walmart and Target) are learned from statements, not parsed from the rule.
 - Merchant memory is per merchant, not per issuer. A merchant it has never seen is guessed from its name and labelled as a guess.
 - Points cards are listed but not ranked, because there is no official dollar value per point.
