@@ -6,7 +6,7 @@ Built solo for the Personal Agents Hackathon (Dec 13, 2026) on the [nottelabs/ha
 
 > The bank in this demo is fake. CardHub (`/bank`) is a demo card portal served by this app, with made-up transactions. No real bank account, card number or money is involved. The reward rules are real: they are read from the issuers' public pages.
 
-![How SwipeWise works](docs/architecture.png)
+![How SwipeWise works](docs/swipewise-architecture.png)
 
 ## The problem
 
