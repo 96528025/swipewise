@@ -1,11 +1,12 @@
 // Turn an inbound chat message into an action. Used by the Photon webhook; reuse it for any channel.
-import { read } from "./store";
+import { read, update } from "./store";
 import { chores } from "./agent/chores";
 import { decide } from "./trust/approvals";
 import { parseApprovalReply } from "./adapters/webhooks";
 import { startRunInBackground } from "./runner";
 import { recommend, pendingProposals, decideProposal, pendingRuleProposals, proposeRules, decideRuleProposals } from "./cards/engine";
-import { walletCards, cards as catalog } from "./cards/cards";
+import { walletCards, rulesOf, cards as catalog } from "./cards/cards";
+import { writeMemory } from "./cards/engine";
 import { extractRules } from "./cards/extract";
 import { generateText, Output } from "ai";
 import { z } from "zod";
@@ -26,11 +27,29 @@ async function merchantFromText(text: string): Promise<string | undefined> {
   return text.match(/\b(?:at|for|in)\s+([^,.?!]+)/i)?.[1]?.trim();
 }
 
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+
 export async function handleInboundText(text: string, by: string): Promise<string> {
   const reply = parseApprovalReply(text);
   if (reply) {
     const pending = read().approvals.filter((a) => a.status === "pending");
     const target = reply.id ? pending.find((a) => a.id.endsWith(reply.id!)) : pending.length === 1 ? pending[0] : undefined;
+    // Cap progress the user just texted ("$75/$75"): save it on that card's current limited-period rate.
+    const cap = read().capProposal;
+    if (cap && !pending.length) {
+      update((db) => {
+        delete db.capProposal;
+        if (!reply.approve) return;
+        const top = Math.max(0, ...(db.rules ?? []).filter((r) => r.cardId === cap.cardId && r.end && r.start! <= today() && today() <= r.end).map((r) => r.pct));
+        for (const r of db.rules ?? []) if (r.cardId === cap.cardId && r.end && r.start! <= today() && today() <= r.end && r.pct === top) r.cap = { earnedUsd: cap.earnedUsd, maxUsd: cap.maxUsd, asOf: today(), quote: cap.quote, source: cap.source };
+      });
+      writeMemory();
+      if (!reply.approve) return "Okay, I saved nothing.";
+      const left = cap.maxUsd - cap.earnedUsd;
+      return left <= 0
+        ? `Saved, approved by you. ${cap.card}: $${cap.earnedUsd} of $${cap.maxUsd} earned, the bonus cap is used up. I will stop recommending its bonus rate until the period ends.`
+        : `Saved, approved by you. ${cap.card}: $${cap.earnedUsd} of $${cap.maxUsd} earned, $${left.toFixed(2)} of bonus cash back left this period.`;
+    }
     const rulesWaiting = pendingRuleProposals();
     // A statement correction the agent just asked about comes before any rules waiting to be saved.
     if (!pending.length && rulesWaiting.length && !pendingProposals().length) {
@@ -50,6 +69,18 @@ export async function handleInboundText(text: string, by: string): Promise<strin
     if (!target) return pending.length ? `Which one? ${pending.map((a) => a.id.slice(-6)).join(", ")}` : "Nothing is waiting for approval.";
     const a = decide(target.id, reply.approve, by);
     return a?.status === "approved" ? `Approved. Paying $${a.amountUsd.toFixed(2)} to ${a.payee}.` : "Denied. I won't pay.";
+  }
+  // "My Chase Freedom is at $75/$75": cap progress read off the bank app by the user. Ask before saving.
+  const capM = text.length <= 280 ? text.match(/\$\s?(\d+(?:\.\d+)?)\s*(?:\/|of|out of)\s*\$\s?(\d+(?:\.\d+)?)/i) : null;
+  if (capM) {
+    const lower = text.toLowerCase();
+    const card = walletCards().filter((c) => c.kind === "cash").sort((a, b) => b.name.length - a.name.length).find((c) => lower.includes(c.name.toLowerCase()));
+    if (!card) return `Which card is that for? Send it again with the card name, e.g. "Chase Freedom is at ${capM[0]}".`;
+    const period = rulesOf(card).filter((r) => r.end && r.start! <= today() && today() <= r.end).sort((a, b) => b.pct - a.pct)[0];
+    if (!period) return `I have no limited-period bonus rate on file for ${card.name}, so there is no cap to track.`;
+    const earnedUsd = Number(capM[1]), maxUsd = Number(capM[2]);
+    update((db) => void (db.capProposal = { cardId: card.id, card: card.name, earnedUsd, maxUsd, quote: capM[0], source: `your message on ${today()}` }));
+    return `From your message, for ${card.name}: $${earnedUsd} of $${maxUsd} cash back earned at ${period.pct}% this period (${period.start} to ${period.end})${earnedUsd >= maxUsd ? ". That means the cap is used up" : ""}.\nI have NOT saved this. Reply "yes" to save it, or "no" to discard.`;
   }
   if (/^status\b/i.test(text.trim())) {
     const r = read().runs.at(-1);

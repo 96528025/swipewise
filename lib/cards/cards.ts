@@ -37,7 +37,7 @@ export type SourcedRule = {
   fetchedAt: string;
   approvedBy?: string;
   /** Limit on this rate, as the issuer's app shows it: cash back earned so far against the maximum for the period. */
-  cap?: { earnedUsd: number; maxUsd: number; asOf: string; quote: string };
+  cap?: { earnedUsd: number; maxUsd: number; asOf: string; quote: string; source?: string };
   /** false when the source says the period still has to be activated. Such a rule is not used. */
   activated?: boolean;
 };

@@ -83,6 +83,8 @@ type DB = {
   rules?: import("./cards/cards").SourcedRule[];
   /** Rules extracted from an email the user forwarded, waiting for the user's yes. */
   ruleProposals?: import("./cards/cards").SourcedRule[];
+  /** Cap progress the user texted from their bank app, waiting for their "yes". */
+  capProposal?: { cardId: string; card: string; earnedUsd: number; maxUsd: number; quote: string; source: string };
   /** Cards seen in a screenshot that the agent could not identify for sure and needs the user to confirm. */
   walletQuestions?: { id: string; seen: string; options: string[] }[];
   /** Where to send Photon updates. Captured from the first inbound message. */

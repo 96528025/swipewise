@@ -111,8 +111,8 @@ export const capNote = (r: SourcedRule) => {
   if (!r.cap) return "";
   const left = Math.max(0, r.cap.maxUsd - r.cap.earnedUsd);
   return left === 0
-    ? `Cap reached: $${r.cap.earnedUsd} of $${r.cap.maxUsd} cash back at ${r.pct}% is used up ("${r.cap.quote}", ${r.source}, as of ${r.cap.asOf})`
-    : `Cap: $${r.cap.earnedUsd} of $${r.cap.maxUsd} earned at ${r.pct}% so far ("${r.cap.quote}", ${r.source}, as of ${r.cap.asOf}). $${left.toFixed(2)} left, about $${Math.round(left / (r.pct / 100))} more spending at ${r.pct}%`;
+    ? `Cap reached: $${r.cap.earnedUsd} of $${r.cap.maxUsd} cash back at ${r.pct}% is used up ("${r.cap.quote}", ${r.cap.source ?? r.source}, as of ${r.cap.asOf})`
+    : `Cap: $${r.cap.earnedUsd} of $${r.cap.maxUsd} earned at ${r.pct}% so far ("${r.cap.quote}", ${r.cap.source ?? r.source}, as of ${r.cap.asOf}). $${left.toFixed(2)} left, about $${Math.round(left / (r.pct / 100))} more spending at ${r.pct}%`;
 };
 
 export type Recommendation = {
@@ -159,7 +159,7 @@ export function recommend(merchant: string, opts: { useLearned?: boolean } = {})
   const unusable = walletCards().flatMap((c) => rulesOf(c)
     .filter((r) => r.categories.includes(category) && (!r.start || r.start <= t) && (!r.end || t <= r.end) && (capReached(r) || r.activated === false))
     .map((r) => capReached(r) ? `Not using ${c.name} ${r.pct}%. ${capNote(r)}` : `Not using ${c.name} ${r.pct}%: the source says this period is not activated yet (${r.source})`));
-  const evidence = [`Rate: ${ruleEvidence(rule)}`, ...(rule.cap ? [capNote(rule)] : []), ...unusable, categoryEvidence, ...skippedLine];
+  const evidence = [`Rate: ${ruleEvidence(rule)}`, ...(rule.cap ? [capNote(rule)] : []), ...new Set(unusable), categoryEvidence, ...skippedLine];
   return {
     merchant,
     category,
