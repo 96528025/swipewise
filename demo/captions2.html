@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;background:#399694;font-family:system-ui,sans-serif;color:#191921;overflow:hidden}
+.frame{position:absolute;left:118px;top:14px;width:494px;height:1052px;border-radius:34px;background:#191921;box-shadow:8px 8px #191921}
+.real{position:absolute;left:690px;top:34px;width:1130px;height:86px;background:#e0162b;color:#fff;border:4px solid #191921;border-radius:10px;box-shadow:8px 8px #191921;display:flex;align-items:center;gap:18px;padding:0 28px;font:800 34px/1 system-ui;letter-spacing:.01em}
+.real i{width:22px;height:22px;border-radius:50%;background:#fff}
+.real small{margin-left:auto;font:600 20px/1 ui-monospace,monospace;opacity:.95}
+.steps{position:absolute;left:690px;top:150px;width:1130px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps div{border:4px solid #191921;border-radius:10px;background:#fafaf7;padding:14px 18px;font:700 24px/1.15 system-ui;opacity:.45}
+.steps div b{display:block;font:700 15px/1 ui-monospace,monospace;letter-spacing:.14em;margin-bottom:6px}
+.steps div.on{opacity:1;background:#ffca5f;box-shadow:6px 6px #191921}
+.panel{position:absolute;left:690px;top:268px;width:1130px;height:780px;background:#fafaf7;border:4px solid #191921;border-radius:10px;box-shadow:10px 10px #191921;padding:44px 54px}
+h1{font-size:74px;letter-spacing:-.045em;line-height:1.03;margin:0 0 20px}
+p{font-size:31px;line-height:1.32;color:#53545f;margin:0 0 16px}
+b{color:#191921}
+.li{border:3px solid #191921;border-radius:8px;background:#fff;padding:14px 20px;font-size:26px;line-height:1.25;margin-top:12px;opacity:.38;display:grid;grid-template-columns:44px 1fr;gap:6px}
+.li span{font:800 28px/1.1 system-ui}
+.li.on{opacity:1;background:#fff4c8;box-shadow:6px 6px #191921}
+.li.done{opacity:.8;background:#e4f6e6}
+.box{border:3px solid #191921;border-radius:8px;background:#e4f6e6;box-shadow:6px 6px #191921;padding:20px 24px;font-size:29px;line-height:1.3;margin-top:20px}
+.card{position:absolute;inset:0;background:#191921;color:#fff;display:grid;place-items:center;text-align:center}
+.card .k{font:700 26px/1 ui-monospace,monospace;letter-spacing:.18em;color:#ffca5f;margin-bottom:26px}
+.card h1{font-size:104px;color:#fff;max-width:1500px}
+.card p{font-size:40px;color:#d7d7e2;max-width:1300px;margin:26px auto 0}
+.card .pill{display:inline-flex;align-items:center;gap:16px;background:#e0162b;border-radius:60px;padding:16px 34px;font:800 36px/1 system-ui;margin-bottom:34px}
+.card .pill i{width:22px;height:22px;border-radius:50%;background:#fff}
+</style><body><script>
+const s=new URLSearchParams(location.search).get("s");
+const cards={c1:['<div class="pill"><i></i>REAL PHONE SCREEN RECORDING</div>',"This is my actual iPhone.","Not a mockup. Real iMessage, sent and received through Photon. Three scenes."],
+c2:['<div class="k">SCENE 2 OF 3 · TWO DAYS LATER</div>',"I don’t ask.<br>The agent texts me.","The daily check runs on its own. Watch the messages arrive. I am not typing."],
+c3:['<div class="k">SCENE 3 OF 3</div>',"I ask the same<br>question again.","Same store. The answer has changed, and it says why."]};
+if(cards[s]){const c=cards[s];document.body.innerHTML=`<div class="card"><div>${c[0]}<h1>${c[1]}</h1><p>${c[2]}</p></div></div>`}
+else{const scene=+s[1],step=+(s.split("-")[1]||0);
+const st=["Ask at checkout","Daily check, by itself","Ask again"].map((t,i)=>`<div class="${i+1===scene?"on":""}"><b>SCENE ${i+1}</b>${t}</div>`).join("");
+let body="";
+if(scene===1)body=`<h1>I ask:<br>which card?</h1><p>I’m at Trader Joe’s. It answers with the card, the rate, the dates of this quarter’s 5% category, and its evidence.</p><div class="box"><b>Rate:</b> the issuer’s exact sentence, from chase.com<br><b>Category:</b> my own statement row</div>`;
+if(scene===2){const items=["<b>The daily check starts.</b> No message from me. (For this demo I start the schedule from my laptop.)","<b>It finds my 5% cap is used up:</b> $75.00 / $75.00 on Chase Freedom. It tells me which card to use instead.","<b>It finds a bakery was not a restaurant:</b> predicted 5%, credited 1%. It asks before changing its notes.","<b>I reply “yes”.</b> Only then does it update what it believes."];
+body=`<h1>I don’t ask.<br>It texts me.</h1><p>The agent reads my bank in a Notte cloud browser and reports what it found.</p>`+items.map((t,i)=>`<div class="li ${i+1===step?"on":i+1<step?"done":""}"><span>${i+1}</span><div>${t}</div></div>`).join("")}
+if(scene===3)body=`<h1>I ask again.<br>New answer.</h1><p>Same store, same question.</p><div class="box"><b>Now: Chase Freedom Flex, 5%.</b><br>“Not using Chase Freedom 5%. Cap reached: $75 of $75.”</div><div class="box" style="background:#fff">Evidence-based. Human in the loop. Better every statement.</div>`;
+document.body.innerHTML=`<div class="frame"></div><div class="real"><i></i>REAL PHONE SCREEN RECORDING<small>iMessage · via Photon</small></div><div class="steps">${st}</div><div class="panel">${body}</div>`}
+</script>
