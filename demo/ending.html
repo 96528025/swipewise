@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#f6f1e7;font-family:system-ui,-apple-system,"Helvetica Neue",sans-serif;color:#111}
+.s{display:none;width:1920px;height:1080px;padding:54px 60px;gap:44px;align-items:center}
+.s.on{display:flex}
+.l{width:470px;flex:none}
+.k{font:700 20px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#555;margin-bottom:22px}
+.n{display:inline-block;font:800 62px/1 system-ui;padding:14px 22px;border:4px solid #111;border-radius:14px;box-shadow:7px 7px 0 #111;margin-bottom:30px}
+.t{font:700 34px/1.2 system-ui;margin-bottom:22px}
+.l ul{margin:0;padding-left:26px;font:500 25px/1.42 system-ui}
+.l li{margin-bottom:12px}
+.stat{margin-top:28px;font:800 30px/1.2 system-ui;padding:14px 18px;background:#111;color:#fff;border-radius:12px;display:inline-block}
+.f{flex:1;height:830px;border:4px solid #111;border-radius:16px;box-shadow:9px 9px 0 #111;background:#fff;overflow:hidden;position:relative}
+.f img{position:absolute;max-width:none}
+.m{position:absolute;background:#ececec;border-radius:6px;font:600 14px/1 system-ui;color:#666;display:flex;align-items:center;padding-left:8px}
+</style>
+<div class="s" data-img="notte.png" data-x="384" data-y="162" data-w="1541">
+ <div class="l"><div class="k">Sponsor usage · today's dashboard · 1 of 3</div><div class="n" style="background:#b9f0c8">Notte</div>
+ <div class="t">The agent's cloud browser</div><ul><li>Reads apple.com, discover.com, chase.com for the cash back rules</li><li>Logs into my bank with a saved profile and reads posted transactions</li></ul><div class="stat">23 browser sessions today</div></div>
+ <div class="f"></div></div>
+<div class="s" data-img="photon.png" data-x="404" data-y="162" data-w="1521" data-mask="1">
+ <div class="l"><div class="k">Sponsor usage · today's dashboard · 2 of 3</div><div class="n" style="background:#dccbff">Photon</div>
+ <div class="t">My iMessage line to the agent</div><ul><li>My questions come in</li><li>Answers, the "Heads up" cap alert and "please confirm" go out</li><li>My "Yes" comes back</li></ul><div class="stat">Real messages, both ways</div></div>
+ <div class="f"></div></div>
+<div class="s" data-img="traceroot.png" data-x="362" data-y="162" data-w="1563">
+ <div class="l"><div class="k">Sponsor usage · today's dashboard · 3 of 3</div><div class="n" style="background:#ffc9c2">traceroot</div>
+ <div class="t">Every step is recorded</div><ul><li>One trace per agent run, one span per tool call</li><li>Requests to the app are traced too (the rows shown here)</li><li>The agent reads its own trace back</li></ul><div class="stat">911 traces in 24 hours</div></div>
+ <div class="f"></div></div>
+<script>
+const n=+(location.hash.slice(1)||1), el=document.querySelectorAll('.s')[n-1]; el.classList.add('on');
+const f=el.querySelector('.f'), d=el.dataset, W=f.clientWidth, s=W/+d.w;
+const img=new Image(); img.src='file:///tmp/sw-end/'+d.img; img.style.width=(1999*s)+'px'; img.style.left=(-d.x*s)+'px'; img.style.top=(-d.y*s)+'px'; f.appendChild(img);
+f.style.height=Math.min(830,(1116-d.y)*s)+'px';
+if(d.mask){const rows=[566,618,669,721,772,824,875,927,978,1030], from=[618,721];
+ for(const y of rows){const x=from.includes(y)?996:1243; const m=document.createElement('div'); m.className='m'; m.textContent='my iPhone';
+  m.style.left=((x-d.x)*s)+'px'; m.style.top=((y-19-d.y)*s)+'px'; m.style.width=(212*s)+'px'; m.style.height=(38*s)+'px'; f.appendChild(m);} }
+</script>
